@@ -11,13 +11,22 @@ Cloned from <https://breathing-interval-timer.netlify.app> (original app by
 ["The Only Breathwork Exercise You'll Ever Need"](https://breatheless.substack.com/p/the-only-breathwork-exercise-you)
 by [@BreatheLesss](https://x.com/BreatheLesss)).
 
+## Synced sessions (P2P)
+
+Click **Sync with others** to host a synced breathing session and share the generated invite link (`#sync=...`) with one or more people on desktop or mobile:
+
+- **Serverless:** Connections run directly browser-to-browser over WebRTC, with encrypted signaling via lazy-loaded [Trystero](https://github.com/dmotz/trystero) over public Nostr relays (nothing external is loaded when using the timer solo).
+- **Controls & permissions:** The host controls the timer and settings by default, and can allow or block individual participants from changing settings in the connected list. Anyone connected can pause or resume for the whole group; sound preferences stay local.
+- **Drift-free & resilient:** Clocks align automatically via ping/pong offset estimation, and if the host disconnects, guests continue running smoothly locally.
+
 ## Local development
 
-The app is a single static `index.html` — no build step, no dependencies.
+The app is a single static `index.html` — no build step, no backend server.
 
 ```sh
-just serve        # python3 -m http.server 8000
+just serve        # python3 -m http.server 8000 (use http://localhost:8000 for P2P sync)
 just serve 9000   # custom port
+just serve-https  # HTTPS on port 8443 for testing P2P sync across LAN devices/phones
 just open         # opens http://localhost:8000 in the default browser
 ```
 

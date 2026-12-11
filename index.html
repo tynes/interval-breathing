@@ -421,6 +421,307 @@
             color: #888;
             height: 1.5rem;
         }
+        .sync-locked {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+        .preset-btn:disabled,
+        .control-btn:disabled,
+        .apply-btn:disabled,
+        .reset-btn:disabled,
+        .duration-input:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .sync-section {
+            margin: 1.75rem auto 0;
+            max-width: 400px;
+            width: 100%;
+        }
+        .sync-trigger-row {
+            display: flex;
+            justify-content: center;
+        }
+        .sync-trigger-btn {
+            padding: 0.45rem 1rem;
+            border: 1px solid #3a3a54;
+            background: transparent;
+            color: #8a9bb0;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .sync-trigger-btn:hover {
+            border-color: #5dade2;
+            color: #5dade2;
+        }
+        .sync-card {
+            background: #22223a;
+            border: 1px solid #353555;
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+        .sync-card[hidden],
+        .sync-trigger-row[hidden],
+        .audio-unlock-btn[hidden],
+        .sync-invite-row[hidden],
+        .sync-hint[hidden],
+        .sync-error[hidden] {
+            display: none;
+        }
+        .sync-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+        }
+        .sync-status-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            min-width: 0;
+        }
+        .sync-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #666;
+            flex-shrink: 0;
+        }
+        .sync-dot.connected {
+            background: #58d68d;
+            box-shadow: 0 0 6px #58d68d;
+        }
+        .sync-dot.connecting {
+            background: #f39c12;
+            box-shadow: 0 0 6px #f39c12;
+        }
+        .sync-dot.disconnected {
+            background: #e67e22;
+        }
+        .sync-title {
+            color: #ccc;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sync-leave-btn {
+            padding: 0.25rem 0.6rem;
+            border: 1px solid #444;
+            background: transparent;
+            color: #888;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        .sync-leave-btn:hover {
+            border-color: #e74c3c;
+            color: #e74c3c;
+        }
+        .sync-name-row {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 0.7rem;
+        }
+        .sync-name-label {
+            color: #777;
+            font-size: 0.78rem;
+            flex-shrink: 0;
+        }
+        .sync-name-input {
+            flex: 1;
+            min-width: 0;
+            padding: 0.3rem 0.5rem;
+            border: 1px solid #3a3a58;
+            border-radius: 4px;
+            background: #1a1a2e;
+            color: #ddd;
+            font-size: 0.82rem;
+        }
+        .sync-name-input:focus {
+            outline: none;
+            border-color: #5dade2;
+        }
+        .sync-icon-btn {
+            padding: 0.28rem 0.5rem;
+            border: 1px solid #3a3a58;
+            border-radius: 4px;
+            background: transparent;
+            color: #888;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+        .sync-icon-btn:hover {
+            border-color: #5dade2;
+            color: #5dade2;
+        }
+        .sync-invite-row {
+            display: flex;
+            gap: 0.45rem;
+            margin-top: 0.7rem;
+        }
+        .sync-action-btn {
+            flex: 1;
+            padding: 0.45rem 0.75rem;
+            border: 1px solid #4a5a7a;
+            background: #2b3550;
+            color: #d6e9f8;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            transition: all 0.2s;
+        }
+        .sync-action-btn:hover {
+            background: #364568;
+            border-color: #5dade2;
+            color: #fff;
+        }
+        .sync-action-btn.primary {
+            background: #5dade2;
+            border-color: #5dade2;
+            color: #1a1a2e;
+            font-weight: 500;
+        }
+        .sync-action-btn.primary:hover {
+            background: #85c1e9;
+        }
+        .audio-unlock-btn {
+            display: block;
+            width: 100%;
+            margin-top: 0.7rem;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #f39c12;
+            background: rgba(243, 156, 18, 0.14);
+            color: #f8c471;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .audio-unlock-btn:hover {
+            background: rgba(243, 156, 18, 0.24);
+        }
+        .sync-roster {
+            margin-top: 0.8rem;
+            padding-top: 0.65rem;
+            border-top: 1px solid #30304d;
+        }
+        .sync-roster-title {
+            font-size: 0.75rem;
+            color: #777;
+            margin-bottom: 0.45rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .sync-roster-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+        .sync-peer-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.32rem 0.45rem;
+            background: #1b1b30;
+            border-radius: 5px;
+        }
+        .sync-peer-left {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            min-width: 0;
+        }
+        .sync-peer-name {
+            color: #ddd;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sync-badge {
+            font-size: 0.68rem;
+            padding: 0.1rem 0.35rem;
+            border-radius: 3px;
+            background: #2f3b52;
+            color: #85c1e9;
+            flex-shrink: 0;
+        }
+        .sync-badge.you {
+            background: #2f2f46;
+            color: #999;
+        }
+        .sync-badge.edit {
+            background: #234236;
+            color: #58d68d;
+        }
+        .sync-peer-right {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-shrink: 0;
+        }
+        .sync-rtt {
+            font-size: 0.7rem;
+            color: #666;
+            font-variant-numeric: tabular-nums;
+        }
+        .perm-toggle-btn {
+            padding: 0.18rem 0.45rem;
+            border: 1px solid #444;
+            background: transparent;
+            color: #888;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            transition: all 0.2s;
+        }
+        .perm-toggle-btn:hover {
+            border-color: #777;
+            color: #ccc;
+        }
+        .perm-toggle-btn.allowed {
+            border-color: #3d8b5f;
+            background: rgba(88, 214, 141, 0.14);
+            color: #58d68d;
+        }
+        .sync-hint {
+            margin-top: 0.6rem;
+            font-size: 0.74rem;
+            color: #777;
+            text-align: center;
+        }
+        .sync-error {
+            margin-top: 0.55rem;
+            font-size: 0.76rem;
+            color: #e74c3c;
+            text-align: center;
+        }
+        .sync-join-actions {
+            display: flex;
+            gap: 0.45rem;
+            margin-top: 0.75rem;
+        }
+        @media (max-width: 480px) {
+            .sync-card {
+                padding: 0.8rem 0.85rem;
+            }
+            .sync-peer-row {
+                flex-wrap: wrap;
+            }
+        }
     </style>
 </head>
 <body>
@@ -509,6 +810,63 @@
                 </span>
             </label>
         </div>
+
+        <div class="sync-section" id="syncSection">
+            <div class="sync-trigger-row" id="syncTriggerRow">
+                <button class="sync-trigger-btn" id="hostSyncBtn">Sync with others</button>
+            </div>
+            <div class="sync-error" id="syncSoloError" hidden></div>
+
+            <div class="sync-card" id="syncJoinCard" hidden>
+                <div class="sync-header">
+                    <div class="sync-status-wrap">
+                        <span class="sync-dot connecting"></span>
+                        <span class="sync-title">Join Synced Session</span>
+                    </div>
+                </div>
+                <div class="sync-name-row">
+                    <span class="sync-name-label">Your name</span>
+                    <input type="text" id="joinNameInput" class="sync-name-input" maxlength="24" autocomplete="off">
+                    <button type="button" class="sync-icon-btn" id="joinShuffleNameBtn" title="Randomize name">↻</button>
+                </div>
+                <div class="sync-join-actions">
+                    <button type="button" class="sync-action-btn primary" id="joinSyncBtn">Join &amp; Enable Sound</button>
+                    <button type="button" class="sync-leave-btn" id="cancelJoinBtn">Cancel</button>
+                </div>
+                <div class="sync-error" id="syncJoinError" hidden></div>
+            </div>
+
+            <div class="sync-card" id="syncActiveCard" hidden>
+                <div class="sync-header">
+                    <div class="sync-status-wrap">
+                        <span class="sync-dot" id="syncStatusDot"></span>
+                        <span class="sync-title" id="syncStatusTitle">Connecting...</span>
+                    </div>
+                    <button type="button" class="sync-leave-btn" id="leaveSyncBtn">Leave</button>
+                </div>
+
+                <div class="sync-name-row">
+                    <span class="sync-name-label">Your name</span>
+                    <input type="text" id="activeNameInput" class="sync-name-input" maxlength="24" autocomplete="off">
+                    <button type="button" class="sync-icon-btn" id="activeShuffleNameBtn" title="Randomize name">↻</button>
+                </div>
+
+                <div class="sync-invite-row" id="syncInviteRow" hidden>
+                    <button type="button" class="sync-action-btn primary" id="copyInviteBtn">Copy Invite Link</button>
+                    <button type="button" class="sync-action-btn" id="shareInviteBtn" hidden>Share</button>
+                </div>
+
+                <button type="button" class="audio-unlock-btn" id="audioUnlockBtn" hidden>Tap to enable sound</button>
+
+                <div class="sync-roster">
+                    <div class="sync-roster-title" id="syncRosterTitle">Connected (1)</div>
+                    <ul class="sync-roster-list" id="syncRosterList"></ul>
+                </div>
+
+                <div class="sync-hint" id="syncHint" hidden></div>
+                <div class="sync-error" id="syncError" hidden></div>
+            </div>
+        </div>
         
         <div class="footer">
             Based on article <a href="https://breatheless.substack.com/p/the-only-breathwork-exercise-you" target="_blank">"The Only Breathwork Exercise You'll Ever Need"</a> by <a href="https://x.com/BreatheLesss" target="_blank">@BreatheLesss</a><br>
@@ -517,241 +875,447 @@
         </div>
     </div>
 
-    <script>
-        let firstDuration = 4;
-        let secondDuration = 6;
-        let gapDuration = 125;
-        let controlDuration = 0;
-        let advancedMode = false;
-        let separateSounds = false;
-        let isRunning = false;
-        let isPaused = false;
-        let resumeResolver = null;
-        let sessionAnchorTime = null;
-        let sessionAnchorRemaining = 0;
-        let audioCtx = null;
-        
-        let sessionDuration = 20 * 60 * 1000; // 20 minutes in ms
-        let sessionRemaining = sessionDuration;
-        let sessionInterval = null;
-        let wakeLock = null;
+    <script type="module">
+        // =====================================================================
+        // Constants & Core Timer State (Single Source of Truth)
+        // =====================================================================
+        const GAP_DURATION_MS = 125;
+        const DEFAULT_SESSION_MS = 20 * 60 * 1000; // 20 minutes
+        const SYNC_APP_ID = 'tynes/interval-breathing-v1';
+        const TRYSTERO_URLS = [
+            'https://cdn.jsdelivr.net/npm/trystero@0.27.0/+esm',
+            'https://esm.sh/trystero@0.27.0',
+        ];
 
+        const NAME_ADJECTIVES = [
+            'Calm', 'Breezy', 'Zen', 'Still', 'Quiet', 'Gentle',
+            'Misty', 'Sunny', 'Cozy', 'Mellow', 'Serene', 'Dreamy',
+            'Crisp', 'Soft', 'Steady', 'Chill', 'Bright', 'Placid',
+            'Lush', 'Fluffy', 'Sleepy', 'Bouncy', 'Drift', 'Easy',
+        ];
+        const NAME_NOUNS = [
+            'Otter', 'Fox', 'Panda', 'Heron', 'Owl', 'Koi',
+            'Lynx', 'Koala', 'Seal', 'Crane', 'Sloth', 'Robin',
+            'Whale', 'Turtle', 'Badger', 'Puffin', 'Gecko', 'Alpaca',
+            'Finch', 'Quokka', 'Walrus', 'Marmot', 'Ferret', 'Dolphin',
+        ];
+
+        let timerState = {
+            version: 0,
+            firstDuration: 4,
+            secondDuration: 6,
+            controlDuration: 0,
+            advancedMode: false,
+            sessionDuration: DEFAULT_SESSION_MS,
+            status: 'idle',          // 'idle' | 'running' | 'paused' | 'completed'
+            baseElapsedMs: 0,
+            runStartedAt: null,      // authoritative host Date.now() ms when current run began
+            cycleBaseElapsedMs: 0,   // elapsed ms anchor representing cycle position 0
+            statusNote: '',
+        };
+
+        // Local-only audio & runtime state
+        let separateSounds = false;
+        let audioCtx = null;
+        let wakeLock = null;
+        let tickTimeout = null;
+        let lastPlayedBeepKey = null;
+        let renderedFirstDuration = null;
+        let renderedSecondDuration = null;
+
+        // =====================================================================
+        // Pure Deterministic Timer & Clock Math (Drift-Free)
+        // =====================================================================
+        function getCycleDurationMs(state) {
+            return (state.firstDuration + state.secondDuration) * 1000
+                + (state.controlDuration > 0 ? state.controlDuration : 0)
+                + (state.advancedMode ? GAP_DURATION_MS * 2 : 0);
+        }
+
+        function computeCycleFrame(elapsedMs, state) {
+            const cycleMs = getCycleDurationMs(state);
+            const rel = Math.max(0, elapsedMs - state.cycleBaseElapsedMs);
+            const cycleIndex = Math.floor(rel / cycleMs);
+            const t = rel - cycleIndex * cycleMs;
+
+            const inhaleEnd = state.firstDuration * 1000;
+            if (t < inhaleEnd) {
+                const barIndex = Math.min(state.firstDuration - 1, Math.floor(t / 1000));
+                return {
+                    cycleIndex,
+                    segment: 'inhale',
+                    barIndex,
+                    statusText: 'Inhale',
+                    beepType: (!state.advancedMode && barIndex === 0) ? 'inhale' : null,
+                    beepKey: `${cycleIndex}:inhale`,
+                    nextBoundaryInMs: Math.max(1, (barIndex + 1) * 1000 - t),
+                };
+            }
+
+            let cursor = inhaleEnd;
+            if (state.advancedMode) {
+                const gap1End = cursor + GAP_DURATION_MS;
+                if (t < gap1End) {
+                    return {
+                        cycleIndex,
+                        segment: 'gap1',
+                        barIndex: -1,
+                        statusText: '',
+                        beepType: 'exhale',
+                        beepKey: `${cycleIndex}:gap1`,
+                        nextBoundaryInMs: Math.max(1, gap1End - t),
+                    };
+                }
+                cursor = gap1End;
+            }
+
+            const exhaleEnd = cursor + state.secondDuration * 1000;
+            if (t < exhaleEnd) {
+                const localT = t - cursor;
+                const barIndex = Math.min(state.secondDuration - 1, Math.floor(localT / 1000));
+                return {
+                    cycleIndex,
+                    segment: 'exhale',
+                    barIndex,
+                    statusText: 'Exhale',
+                    beepType: (!state.advancedMode && barIndex === 0) ? 'exhale' : null,
+                    beepKey: `${cycleIndex}:exhale`,
+                    nextBoundaryInMs: Math.max(1, cursor + (barIndex + 1) * 1000 - t),
+                };
+            }
+            cursor = exhaleEnd;
+
+            if (state.controlDuration > 0) {
+                const holdEnd = cursor + state.controlDuration;
+                if (t < holdEnd) {
+                    return {
+                        cycleIndex,
+                        segment: 'hold',
+                        barIndex: -1,
+                        statusText: 'Hold...',
+                        beepType: 'hold',
+                        beepKey: `${cycleIndex}:hold`,
+                        nextBoundaryInMs: Math.max(1, holdEnd - t),
+                    };
+                }
+                cursor = holdEnd;
+            }
+
+            // Gap 2 (advancedMode restart transition)
+            return {
+                cycleIndex,
+                segment: 'gap2',
+                barIndex: -1,
+                statusText: 'Restart',
+                beepType: 'inhale',
+                beepKey: `${cycleIndex}:gap2`,
+                nextBoundaryInMs: Math.max(1, cycleMs - t),
+            };
+        }
+
+        function computeClockOffsetFromSamples(samples) {
+            if (!samples.length) return 0;
+            const sorted = [...samples].sort((a, b) => a.rtt - b.rtt);
+            const keepCount = Math.max(1, Math.min(3, Math.ceil(sorted.length / 2)));
+            const best = sorted.slice(0, keepCount);
+            const avg = best.reduce((sum, s) => sum + s.offset, 0) / best.length;
+            return Math.round(avg);
+        }
+
+        function preserveCycleAnchorOnTimingChange(state, elapsedMs, mutateFn) {
+            if (state.status !== 'running' && state.status !== 'paused') {
+                mutateFn(state);
+                state.cycleBaseElapsedMs = 0;
+                return;
+            }
+            const oldCycleMs = getCycleDurationMs(state);
+            const oldPos = Math.max(0, elapsedMs - state.cycleBaseElapsedMs) % oldCycleMs;
+            mutateFn(state);
+            const newCycleMs = getCycleDurationMs(state);
+            state.cycleBaseElapsedMs = oldPos < newCycleMs
+                ? elapsedMs - oldPos
+                : elapsedMs;
+        }
+
+        // =====================================================================
+        // Random IDs & Fun Auto-Generated Names
+        // =====================================================================
+        function randomToken(length) {
+            const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+            const bytes = new Uint8Array(length);
+            crypto.getRandomValues(bytes);
+            let out = '';
+            for (let i = 0; i < length; i++) {
+                out += alphabet[bytes[i] % alphabet.length];
+            }
+            return out;
+        }
+
+        function generateFunName() {
+            const bytes = new Uint8Array(2);
+            crypto.getRandomValues(bytes);
+            const adj = NAME_ADJECTIVES[bytes[0] % NAME_ADJECTIVES.length];
+            const noun = NAME_NOUNS[bytes[1] % NAME_NOUNS.length];
+            return `${adj} ${noun}`;
+        }
+
+        function sanitizeName(raw) {
+            const cleaned = String(raw || '').trim().slice(0, 24);
+            return cleaned || generateFunName();
+        }
+
+        // =====================================================================
+        // Sync State & Transport Layer (Option 2: Lazy-Loaded Trystero v0.27)
+        // =====================================================================
+        const sync = {
+            mode: 'solo',            // 'solo' | 'joining' | 'host' | 'guest'
+            room: null,
+            actions: null,
+            roomId: null,
+            password: null,
+            hostPeerId: null,
+            selfPeerId: null,
+            selfName: generateFunName(),
+            inviteUrl: '',
+            hostConnected: false,
+            hasSyncedState: false,
+            canEditSettings: true,   // always true in solo/host; controlled by host for guests
+            clockOffsetMs: 0,
+            clockSamples: [],
+            rttMs: null,
+            pingInterval: null,
+            burstTimeouts: [],
+            waitingHintTimeout: null,
+            peers: new Map(),        // host-only: peerId -> { name, canEditSettings, rttMs }
+            roster: [],              // [{ peerId, name, isHost, canEditSettings, rttMs }]
+            pendingInvite: null,     // { roomId, password, hostPeerId }
+        };
+
+        let trysteroModule = null;
+
+        async function loadTrystero() {
+            if (trysteroModule) return trysteroModule;
+            let lastErr = null;
+            for (const url of TRYSTERO_URLS) {
+                try {
+                    trysteroModule = await import(url);
+                    return trysteroModule;
+                } catch (err) {
+                    lastErr = err;
+                }
+            }
+            throw lastErr || new Error('Failed to load P2P sync module');
+        }
+
+        function extractPeerId(arg) {
+            if (typeof arg === 'string') return arg;
+            if (arg && typeof arg.peerId === 'string') return arg.peerId;
+            return null;
+        }
+
+        async function safeSend(action, data, targetPeerId) {
+            if (!action) return;
+            try {
+                if (targetPeerId) {
+                    await action.send(data, targetPeerId);
+                } else {
+                    await action.send(data);
+                }
+            } catch (e) {
+                // Peer may have disconnected mid-send
+            }
+        }
+
+        function parseInviteHash(hashStr = window.location.hash) {
+            if (!hashStr || !hashStr.startsWith('#sync=')) return null;
+            const raw = hashStr.slice('#sync='.length).trim();
+            const parts = raw.split('.');
+            if (parts.length !== 3) return null;
+            const [roomId, password, hostPeerId] = parts;
+            const tokenRe = /^[A-Za-z0-9_-]{4,64}$/;
+            if (!tokenRe.test(roomId) || !tokenRe.test(password) || !tokenRe.test(hostPeerId)) {
+                return null;
+            }
+            return { roomId, password, hostPeerId };
+        }
+
+        function clearInviteHash() {
+            if (window.location.hash.startsWith('#sync=')) {
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+        }
+
+        // =====================================================================
+        // Wake Lock & Audio Engine
+        // =====================================================================
         async function requestWakeLock() {
             try {
-                if ('wakeLock' in navigator) {
+                if ('wakeLock' in navigator && !wakeLock) {
                     wakeLock = await navigator.wakeLock.request('screen');
+                    wakeLock.addEventListener('release', () => {
+                        wakeLock = null;
+                    });
                 }
             } catch (e) {}
         }
 
         function releaseWakeLock() {
             if (wakeLock) {
-                wakeLock.release();
+                wakeLock.release().catch(() => {});
                 wakeLock = null;
             }
         }
 
         function initAudio() {
             if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextCtor) return null;
+                audioCtx = new AudioContextCtor();
+                audioCtx.addEventListener('statechange', updateAudioUnlockUI);
             }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().then(updateAudioUnlockUI).catch(() => {});
+            }
+            updateAudioUnlockUI();
+            return audioCtx;
+        }
+
+        function isAudioReady() {
+            return !!(audioCtx && audioCtx.state === 'running');
+        }
+
+        function updateAudioUnlockUI() {
+            const btn = document.getElementById('audioUnlockBtn');
+            const needsUnlock = (sync.mode === 'host' || sync.mode === 'guest')
+                && timerState.status === 'running'
+                && !isAudioReady();
+            btn.hidden = !needsUnlock;
+        }
+
+        function playTone(freq, peakGain, attackSec, durationSec, delaySec = 0) {
+            initAudio();
+            if (!isAudioReady()) {
+                updateAudioUnlockUI();
+                return;
+            }
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            oscillator.frequency.value = freq;
+            oscillator.type = 'sine';
+
+            const startTime = audioCtx.currentTime + delaySec;
+            gainNode.gain.setValueAtTime(0.01, startTime);
+            gainNode.gain.linearRampToValueAtTime(peakGain, startTime + attackSec);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + durationSec);
+
+            oscillator.start(startTime);
+            oscillator.stop(startTime + durationSec);
         }
 
         function playBeepInhale() {
-            initAudio();
-            const oscillator = audioCtx.createOscillator();
-            const gainNode = audioCtx.createGain();
-            
-            oscillator.connect(gainNode);
-            gainNode.connect(audioCtx.destination);
-            
-            oscillator.frequency.value = 680;
-            oscillator.type = 'sine';
-            
-            // Soft attack and decay for gentler sound
-            gainNode.gain.setValueAtTime(0.01, audioCtx.currentTime);
-            gainNode.gain.linearRampToValueAtTime(0.2, audioCtx.currentTime + 0.03);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.22);
-            
-            oscillator.start(audioCtx.currentTime);
-            oscillator.stop(audioCtx.currentTime + 0.22);
+            playTone(680, 0.2, 0.03, 0.22);
         }
 
         function playBeepExhale() {
-            initAudio();
-            const oscillator = audioCtx.createOscillator();
-            const gainNode = audioCtx.createGain();
-            
-            oscillator.connect(gainNode);
-            gainNode.connect(audioCtx.destination);
-            
-            oscillator.frequency.value = 540;
-            oscillator.type = 'sine';
-            
-            // Similar to inhale but slightly lower
-            gainNode.gain.setValueAtTime(0.01, audioCtx.currentTime);
-            gainNode.gain.linearRampToValueAtTime(0.2, audioCtx.currentTime + 0.03);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
-            
-            oscillator.start(audioCtx.currentTime);
-            oscillator.stop(audioCtx.currentTime + 0.25);
+            playTone(540, 0.2, 0.03, 0.25);
         }
 
         function playBeep() {
-            initAudio();
-            const oscillator = audioCtx.createOscillator();
-            const gainNode = audioCtx.createGain();
-            
-            oscillator.connect(gainNode);
-            gainNode.connect(audioCtx.destination);
-            
-            oscillator.frequency.value = 660;
-            oscillator.type = 'sine';
-            
-            // Soft attack and decay for gentler sound
-            gainNode.gain.setValueAtTime(0.01, audioCtx.currentTime);
-            gainNode.gain.linearRampToValueAtTime(0.2, audioCtx.currentTime + 0.03);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
-            
-            oscillator.start(audioCtx.currentTime);
-            oscillator.stop(audioCtx.currentTime + 0.25);
+            playTone(660, 0.2, 0.03, 0.25);
         }
 
         function playBeepLow() {
-            initAudio();
-            const oscillator = audioCtx.createOscillator();
-            const gainNode = audioCtx.createGain();
-            
-            oscillator.connect(gainNode);
-            gainNode.connect(audioCtx.destination);
-            
-            oscillator.frequency.value = 330;
-            oscillator.type = 'sine';
-            
-            // Soft attack and decay for gentler sound
-            gainNode.gain.setValueAtTime(0.01, audioCtx.currentTime);
-            gainNode.gain.linearRampToValueAtTime(0.18, audioCtx.currentTime + 0.04);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
-            
-            oscillator.start(audioCtx.currentTime);
-            oscillator.stop(audioCtx.currentTime + 0.3);
+            playTone(330, 0.18, 0.04, 0.3);
         }
 
         function playCompletionSound() {
             initAudio();
-            // Play a gentle chime sequence
+            if (!isAudioReady()) return;
             const notes = [523, 659, 784]; // C5, E5, G5
             notes.forEach((freq, i) => {
                 const oscillator = audioCtx.createOscillator();
                 const gainNode = audioCtx.createGain();
-                
+
                 oscillator.connect(gainNode);
                 gainNode.connect(audioCtx.destination);
-                
+
                 oscillator.frequency.value = freq;
                 oscillator.type = 'sine';
-                
+
                 const startTime = audioCtx.currentTime + i * 0.2;
                 gainNode.gain.setValueAtTime(0.3, startTime);
                 gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.4);
-                
+
                 oscillator.start(startTime);
                 oscillator.stop(startTime + 0.4);
             });
         }
 
-        function updateSessionDisplay() {
-            const minutes = Math.floor(sessionRemaining / 60000);
-            const seconds = Math.floor((sessionRemaining % 60000) / 1000);
-            document.getElementById('sessionTimer').textContent = 
+        function playBeepForType(beepType) {
+            if (beepType === 'inhale') {
+                separateSounds ? playBeepInhale() : playBeep();
+            } else if (beepType === 'exhale') {
+                separateSounds ? playBeepExhale() : playBeep();
+            } else if (beepType === 'hold') {
+                playBeepLow();
+            }
+        }
+
+        // =====================================================================
+        // Timer Rendering & Drift-Free Scheduler
+        // =====================================================================
+        function getSyncedNow() {
+            return Date.now() + sync.clockOffsetMs;
+        }
+
+        function getElapsedMs(now = getSyncedNow()) {
+            if (timerState.status === 'running' && timerState.runStartedAt !== null) {
+                return Math.min(
+                    timerState.sessionDuration,
+                    Math.max(0, timerState.baseElapsedMs + (now - timerState.runStartedAt))
+                );
+            }
+            if (timerState.status === 'completed') {
+                return timerState.sessionDuration;
+            }
+            return timerState.baseElapsedMs;
+        }
+
+        function updateSessionDisplay(remainingMs) {
+            const clamped = Math.max(0, remainingMs);
+            const minutes = Math.floor(clamped / 60000);
+            const seconds = Math.floor((clamped % 60000) / 1000);
+            document.getElementById('sessionTimer').textContent =
                 `${minutes}:${seconds.toString().padStart(2, '0')}`;
-        }
-
-        function startSessionTimer() {
-            // Only create the interval once; it lives across pauses (the "existing timer").
-            // Pauses are handled by nulling sessionAnchorTime so the callback skips.
-            if (sessionInterval) return;
-
-            sessionInterval = setInterval(() => {
-                if (!isRunning || isPaused || !sessionAnchorTime) return;
-
-                const elapsed = Date.now() - sessionAnchorTime;
-                sessionRemaining = Math.max(0, sessionAnchorRemaining - elapsed);
-
-                if (sessionRemaining <= 0) {
-                    sessionRemaining = 0;
-                    updateSessionDisplay();
-                    stopTimer();
-                    playCompletionSound();
-                    setStatus('Complete!');
-                    return;
-                }
-
-                updateSessionDisplay();
-            }, 100);
-        }
-
-        function stopSessionTimer() {
-            if (sessionInterval) {
-                clearInterval(sessionInterval);
-                sessionInterval = null;
-            }
-        }
-
-        function resetSession() {
-            stopTimer();
-            sessionRemaining = sessionDuration;
-            updateSessionDisplay();
-            resetBars();
-            setStatus('');
-        }
-
-        function stopTimer() {
-            isRunning = false;
-            isPaused = false;
-            stopSessionTimer();
-            sessionAnchorTime = null;
-            sessionAnchorRemaining = 0;
-            forceUnblockWaiter();
-            releaseWakeLock();
-            updateButton();
-        }
-
-        function waitWhilePaused() {
-            if (!isPaused) return Promise.resolve();
-            return new Promise(resolve => {
-                resumeResolver = resolve;
-            });
-        }
-
-        function forceUnblockWaiter() {
-            isPaused = false;
-            if (resumeResolver) {
-                resumeResolver();
-                resumeResolver = null;
-            }
         }
 
         function createBars() {
             const phase1 = document.getElementById('phase1');
             const phase2 = document.getElementById('phase2');
-            
+
             phase1.innerHTML = '';
             phase2.innerHTML = '';
-            
-            for (let i = 0; i < firstDuration; i++) {
+
+            for (let i = 0; i < timerState.firstDuration; i++) {
                 const bar = document.createElement('div');
                 bar.className = 'bar';
                 bar.dataset.index = i;
                 phase1.appendChild(bar);
             }
-            
-            for (let i = 0; i < secondDuration; i++) {
+
+            for (let i = 0; i < timerState.secondDuration; i++) {
                 const bar = document.createElement('div');
                 bar.className = 'bar phase2';
                 bar.dataset.index = i;
                 phase2.appendChild(bar);
             }
+
+            renderedFirstDuration = timerState.firstDuration;
+            renderedSecondDuration = timerState.secondDuration;
         }
 
         function resetBars() {
@@ -766,234 +1330,1128 @@
             document.getElementById('status').textContent = text;
         }
 
-        function updateButton() {
-            const startBtn = document.getElementById('startBtn');
-            if (!isRunning) {
-                startBtn.textContent = 'Start';
-            } else if (isPaused) {
-                startBtn.textContent = 'Resume';
-            } else {
-                startBtn.textContent = 'Pause';
-            }
-        }
-
-        async function runTimer() {
-            initAudio();
-            
+        function renderCycleFrame(frame) {
             const phase1Bars = document.querySelectorAll('#phase1 .bar');
             const phase2Bars = document.querySelectorAll('#phase2 .bar');
             const gapIndicator = document.getElementById('gapIndicator');
             const controlIndicator = document.getElementById('controlIndicator');
-            
-            while (isRunning) {
-                await waitWhilePaused();
-                if (!isRunning) break;
 
-                resetBars();
-                
-                // Phase 1 (Inhale)
-                setStatus('Inhale');
-                for (let i = 0; i < firstDuration && isRunning; i++) {
-                    if (i === 0 && !advancedMode) {
-                        separateSounds ? playBeepInhale() : playBeep();
-                    }
-                    phase1Bars[i].classList.add('active');
-                    await sleep(1000);
-                    await waitWhilePaused();
-                    if (!isRunning) break;
-                    phase1Bars[i].classList.remove('active');
-                    phase1Bars[i].classList.add('done');
-                }
-                
-                if (!isRunning) break;
-                
-                // Gap/transition (only in advanced mode)
-                if (advancedMode) {
-                    separateSounds ? playBeepExhale() : playBeep();
-                    setStatus('');
-                    gapIndicator.classList.add('active');
-                    await sleep(gapDuration);
-                    await waitWhilePaused();
-                    gapIndicator.classList.remove('active');
-                    
-                    if (!isRunning) break;
-                }
-                
-                // Phase 2 (Exhale)
-                setStatus('Exhale');
-                for (let i = 0; i < secondDuration && isRunning; i++) {
-                    if (i === 0 && !advancedMode) {
-                        separateSounds ? playBeepExhale() : playBeep();
-                    }
-                    phase2Bars[i].classList.add('active');
-                    await sleep(1000);
-                    await waitWhilePaused();
-                    if (!isRunning) break;
-                    phase2Bars[i].classList.remove('active');
-                    phase2Bars[i].classList.add('done');
-                }
-                
-                if (!isRunning) break;
-                
-                // Control pause before restarting (skip if 0)
-                if (controlDuration > 0) {
-                    playBeepLow();
-                    setStatus('Hold...');
-                    controlIndicator.classList.add('active');
-                    await sleep(controlDuration);
-                    await waitWhilePaused();
-                    controlIndicator.classList.remove('active');
-                    if (!isRunning) break;
-                }
-                
-                // Beep before restarting phase 1 (only in advanced mode)
-                if (advancedMode) {
-                    separateSounds ? playBeepInhale() : playBeep();
-                    setStatus('Restart');
-                    gapIndicator.classList.add('active');
-                    await sleep(gapDuration);
-                    await waitWhilePaused();
-                    gapIndicator.classList.remove('active');
-                }
+            gapIndicator.classList.toggle('active', frame.segment === 'gap1' || frame.segment === 'gap2');
+            controlIndicator.classList.toggle('active', frame.segment === 'hold');
+
+            phase1Bars.forEach((bar, i) => {
+                const isActive = frame.segment === 'inhale' && i === frame.barIndex;
+                const isDone = (frame.segment === 'inhale' && i < frame.barIndex)
+                    || frame.segment !== 'inhale';
+                bar.classList.toggle('active', isActive);
+                bar.classList.toggle('done', isDone);
+            });
+
+            phase2Bars.forEach((bar, i) => {
+                const isActive = frame.segment === 'exhale' && i === frame.barIndex;
+                const isDone = (frame.segment === 'exhale' && i < frame.barIndex)
+                    || frame.segment === 'hold'
+                    || frame.segment === 'gap2';
+                bar.classList.toggle('active', isActive);
+                bar.classList.toggle('done', isDone);
+            });
+
+            setStatus(frame.statusText);
+        }
+
+        function syncSettingsUIFromState() {
+            if (renderedFirstDuration !== timerState.firstDuration
+                || renderedSecondDuration !== timerState.secondDuration) {
+                createBars();
             }
-        }
 
-        function sleep(ms) {
-            return new Promise(resolve => setTimeout(resolve, ms));
-        }
+            // Preset buttons
+            let matchedPreset = false;
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                const f = parseInt(btn.dataset.first, 10);
+                const s = parseInt(btn.dataset.second, 10);
+                const isMatch = f === timerState.firstDuration && s === timerState.secondDuration;
+                btn.classList.toggle('active', isMatch);
+                if (isMatch) matchedPreset = true;
+            });
 
-        function toggleTimer() {
-            if (isPaused) {
-                // Resume existing timers (do not spawn new runTimer or interval)
-                isPaused = false;
-                sessionAnchorRemaining = sessionRemaining;
-                sessionAnchorTime = Date.now();
-                requestWakeLock();
-                updateButton();
-                if (resumeResolver) {
-                    resumeResolver();
-                    resumeResolver = null;
-                }
-            } else if (isRunning) {
-                // Pause: freeze session anchor so countdown does not advance; keep runTimer parked
-                isPaused = true;
-                if (sessionAnchorTime) {
-                    const elapsed = Date.now() - sessionAnchorTime;
-                    sessionRemaining = Math.max(0, sessionAnchorRemaining - elapsed);
-                }
-                sessionAnchorTime = null;
-                releaseWakeLock();
-                setStatus('Paused');
-                updateButton();
-                // runTimer continues to exist; it will hit waitWhilePaused and park
+            const customInhaleEl = document.getElementById('customInhale');
+            const customExhaleEl = document.getElementById('customExhale');
+            if (matchedPreset) {
+                if (document.activeElement !== customInhaleEl) customInhaleEl.value = '';
+                if (document.activeElement !== customExhaleEl) customExhaleEl.value = '';
             } else {
-                // Fresh start after reset/clear or first load — spawn the (one) breathing loop + ticker
-                isRunning = true;
-                isPaused = false;
-                updateButton();
-                requestWakeLock();
-                sessionAnchorRemaining = sessionRemaining;
-                sessionAnchorTime = Date.now();
-                if (!sessionInterval) {
-                    startSessionTimer();
+                if (document.activeElement !== customInhaleEl) customInhaleEl.value = String(timerState.firstDuration);
+                if (document.activeElement !== customExhaleEl) customExhaleEl.value = String(timerState.secondDuration);
+            }
+
+            // Control pause buttons
+            let matchedControl = false;
+            document.querySelectorAll('.control-btn').forEach(btn => {
+                const val = parseInt(btn.dataset.control, 10);
+                const isMatch = val === timerState.controlDuration;
+                btn.classList.toggle('active', isMatch);
+                if (isMatch) matchedControl = true;
+            });
+
+            const customPauseEl = document.getElementById('customPause');
+            if (matchedControl) {
+                if (document.activeElement !== customPauseEl) customPauseEl.value = '';
+            } else if (document.activeElement !== customPauseEl) {
+                customPauseEl.value = String(Number((timerState.controlDuration / 1000).toFixed(2)));
+            }
+
+            document.getElementById('controlContainer').style.display =
+                timerState.controlDuration > 0 ? 'flex' : 'none';
+
+            // Advanced mode
+            const advCheckbox = document.getElementById('advancedMode');
+            advCheckbox.checked = timerState.advancedMode;
+            document.getElementById('gapContainer').style.display =
+                timerState.advancedMode ? 'flex' : 'none';
+        }
+
+        function canUserEditSettings() {
+            if (sync.mode === 'solo' || sync.mode === 'host') return true;
+            if (sync.mode === 'guest') return sync.canEditSettings && sync.hostConnected;
+            return false;
+        }
+
+        function updateControlsUI() {
+            const startBtn = document.getElementById('startBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const canEdit = canUserEditSettings();
+            const isActiveSession = timerState.status === 'running' || timerState.status === 'paused';
+
+            if (timerState.status === 'running') {
+                startBtn.textContent = 'Pause';
+                startBtn.disabled = false;
+            } else if (timerState.status === 'paused') {
+                startBtn.textContent = 'Resume';
+                startBtn.disabled = false;
+            } else {
+                if (sync.mode === 'guest' && !canEdit) {
+                    startBtn.textContent = sync.hostConnected ? 'Waiting for host' : 'Host offline';
+                    startBtn.disabled = true;
+                } else {
+                    startBtn.textContent = 'Start';
+                    startBtn.disabled = false;
                 }
-                runTimer();
+            }
+
+            resetBtn.disabled = !canEdit;
+
+            // Preset & custom interval: disabled if session active OR guest blocked
+            const lockInterval = isActiveSession || !canEdit;
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.disabled = lockInterval;
+            });
+            document.getElementById('customInhale').disabled = lockInterval;
+            document.getElementById('customExhale').disabled = lockInterval;
+            document.getElementById('applyCustom').disabled = lockInterval;
+
+            // Pause duration & advanced mode: disabled only if guest blocked
+            document.querySelectorAll('.control-btn').forEach(btn => {
+                btn.disabled = !canEdit;
+            });
+            document.getElementById('customPause').disabled = !canEdit;
+            document.getElementById('applyPause').disabled = !canEdit;
+            document.getElementById('advancedMode').disabled = !canEdit;
+
+            updateAudioUnlockUI();
+        }
+
+        function clearTick() {
+            if (tickTimeout !== null) {
+                clearTimeout(tickTimeout);
+                tickTimeout = null;
             }
         }
 
-        // Preset buttons
+        function handleSessionCompleted() {
+            clearTick();
+            const wasCompleted = timerState.status === 'completed';
+            timerState.status = 'completed';
+            timerState.baseElapsedMs = timerState.sessionDuration;
+            timerState.runStartedAt = null;
+            timerState.statusNote = '';
+            releaseWakeLock();
+            updateSessionDisplay(0);
+            resetBars();
+            setStatus('Complete!');
+            updateControlsUI();
+
+            if (!wasCompleted) {
+                playCompletionSound();
+                if (sync.mode === 'host') {
+                    timerState.version += 1;
+                    broadcastHostState();
+                }
+            }
+        }
+
+        function tick({ suppressBeep = false } = {}) {
+            clearTick();
+            if (timerState.status !== 'running') return;
+
+            const elapsedMs = getElapsedMs();
+            const remainingMs = Math.max(0, timerState.sessionDuration - elapsedMs);
+
+            if (remainingMs <= 0) {
+                handleSessionCompleted();
+                return;
+            }
+
+            updateSessionDisplay(remainingMs);
+            const frame = computeCycleFrame(elapsedMs, timerState);
+            renderCycleFrame(frame);
+
+            if (frame.beepType && frame.beepKey !== lastPlayedBeepKey) {
+                lastPlayedBeepKey = frame.beepKey;
+                if (!suppressBeep) {
+                    playBeepForType(frame.beepType);
+                }
+            }
+
+            const delay = Math.max(10, Math.min(frame.nextBoundaryInMs, 200));
+            tickTimeout = setTimeout(() => tick(), delay);
+        }
+
+        function applyStateToUI({ suppressBeep = false, prevStatus = null } = {}) {
+            clearTick();
+            syncSettingsUIFromState();
+            updateControlsUI();
+
+            if (timerState.status === 'idle') {
+                lastPlayedBeepKey = null;
+                releaseWakeLock();
+                updateSessionDisplay(timerState.sessionDuration);
+                resetBars();
+                setStatus('');
+            } else if (timerState.status === 'completed') {
+                lastPlayedBeepKey = null;
+                releaseWakeLock();
+                updateSessionDisplay(0);
+                resetBars();
+                setStatus('Complete!');
+                if (prevStatus === 'running' && !suppressBeep) {
+                    playCompletionSound();
+                }
+            } else if (timerState.status === 'paused') {
+                releaseWakeLock();
+                const elapsedMs = getElapsedMs();
+                updateSessionDisplay(timerState.sessionDuration - elapsedMs);
+                const frame = computeCycleFrame(elapsedMs, timerState);
+                renderCycleFrame(frame);
+                setStatus(timerState.statusNote || 'Paused');
+                lastPlayedBeepKey = frame.beepKey;
+            } else if (timerState.status === 'running') {
+                requestWakeLock();
+                if (prevStatus === 'idle' || prevStatus === 'completed') {
+                    lastPlayedBeepKey = null;
+                }
+                tick({ suppressBeep });
+            }
+        }
+
+        // =====================================================================
+        // Authoritative Mutations (Host / Solo)
+        // =====================================================================
+        function mutateStateAuthoritatively(action, payload = {}, actorName = null) {
+            const prevStatus = timerState.status;
+            const now = Date.now();
+
+            if (action === 'toggle_pause') {
+                if (timerState.status === 'running') {
+                    timerState.baseElapsedMs = getElapsedMs(now);
+                    timerState.runStartedAt = null;
+                    timerState.status = 'paused';
+                    timerState.statusNote = actorName ? `Paused by ${actorName}` : 'Paused';
+                } else if (timerState.status === 'paused') {
+                    timerState.runStartedAt = now;
+                    timerState.status = 'running';
+                    timerState.statusNote = '';
+                } else {
+                    return false;
+                }
+            } else if (action === 'start') {
+                if (timerState.status === 'running') return false;
+                if (timerState.status === 'paused') {
+                    timerState.runStartedAt = now;
+                    timerState.status = 'running';
+                    timerState.statusNote = '';
+                } else {
+                    timerState.baseElapsedMs = 0;
+                    timerState.cycleBaseElapsedMs = 0;
+                    timerState.runStartedAt = now;
+                    timerState.status = 'running';
+                    timerState.statusNote = '';
+                    lastPlayedBeepKey = null;
+                }
+            } else if (action === 'reset') {
+                timerState.status = 'idle';
+                timerState.baseElapsedMs = 0;
+                timerState.runStartedAt = null;
+                timerState.cycleBaseElapsedMs = 0;
+                timerState.statusNote = '';
+                lastPlayedBeepKey = null;
+            } else if (action === 'set_interval') {
+                if (timerState.status === 'running' || timerState.status === 'paused') return false;
+                const f = parseInt(payload.firstDuration, 10);
+                const s = parseInt(payload.secondDuration, 10);
+                if (!Number.isInteger(f) || f < 1 || f > 10 || !Number.isInteger(s) || s < 1 || s > 10) {
+                    return false;
+                }
+                timerState.firstDuration = f;
+                timerState.secondDuration = s;
+                timerState.cycleBaseElapsedMs = 0;
+            } else if (action === 'set_control') {
+                const ms = Math.round(Number(payload.controlDuration));
+                if (!Number.isFinite(ms) || ms < 0 || ms > 600000) return false;
+                const elapsed = getElapsedMs(now);
+                preserveCycleAnchorOnTimingChange(timerState, elapsed, (st) => {
+                    st.controlDuration = ms;
+                });
+            } else if (action === 'set_advanced') {
+                const enabled = Boolean(payload.advancedMode);
+                const elapsed = getElapsedMs(now);
+                preserveCycleAnchorOnTimingChange(timerState, elapsed, (st) => {
+                    st.advancedMode = enabled;
+                });
+            } else {
+                return false;
+            }
+
+            timerState.version += 1;
+            applyStateToUI({ suppressBeep: false, prevStatus });
+
+            if (sync.mode === 'host') {
+                broadcastHostState();
+            }
+            return true;
+        }
+
+        function dispatchAction(action, payload = {}) {
+            if (sync.mode === 'solo') {
+                mutateStateAuthoritatively(action, payload, null);
+                return;
+            }
+            if (sync.mode === 'host') {
+                const actor = action === 'toggle_pause' ? sync.selfName : null;
+                mutateStateAuthoritatively(action, payload, actor);
+                return;
+            }
+            if (sync.mode === 'guest') {
+                if (sync.hostConnected && sync.actions && sync.hostPeerId) {
+                    safeSend(sync.actions.cmd, { action, payload }, sync.hostPeerId);
+                } else if (action === 'toggle_pause'
+                    && (timerState.status === 'running' || timerState.status === 'paused')) {
+                    // Host disconnected: keep local pause/resume responsive in host-clock coordinates
+                    const prevStatus = timerState.status;
+                    const now = getSyncedNow();
+                    if (timerState.status === 'running') {
+                        timerState.baseElapsedMs = getElapsedMs(now);
+                        timerState.runStartedAt = null;
+                        timerState.status = 'paused';
+                        timerState.statusNote = 'Paused (local)';
+                    } else {
+                        timerState.runStartedAt = now;
+                        timerState.status = 'running';
+                        timerState.statusNote = '';
+                    }
+                    applyStateToUI({ suppressBeep: false, prevStatus });
+                }
+            }
+        }
+
+        // =====================================================================
+        // Host & Guest P2P Protocol
+        // =====================================================================
+        function buildHostRoster() {
+            const list = [{
+                peerId: sync.selfPeerId,
+                name: sync.selfName,
+                isHost: true,
+                canEditSettings: true,
+                rttMs: null,
+            }];
+            for (const [peerId, info] of sync.peers.entries()) {
+                list.push({
+                    peerId,
+                    name: info.name,
+                    isHost: false,
+                    canEditSettings: Boolean(info.canEditSettings),
+                    rttMs: info.rttMs,
+                });
+            }
+            return list;
+        }
+
+        function broadcastHostState(targetPeerId = null) {
+            if (sync.mode !== 'host' || !sync.actions) return;
+            safeSend(sync.actions.state, { state: { ...timerState } }, targetPeerId);
+        }
+
+        function broadcastRoster(targetPeerId = null) {
+            if (sync.mode !== 'host' || !sync.actions) return;
+            sync.roster = buildHostRoster();
+            renderSyncUI();
+            safeSend(sync.actions.roster, { peers: sync.roster }, targetPeerId);
+        }
+
+        function handleIncomingCommand(data, senderPeerId) {
+            if (sync.mode !== 'host' || !data || !senderPeerId) return;
+            const peer = sync.peers.get(senderPeerId);
+            if (!peer) return;
+
+            const { action, payload } = data;
+            // Pause/resume is open to everyone; all other controls require per-peer permission
+            if (action === 'toggle_pause') {
+                mutateStateAuthoritatively('toggle_pause', {}, peer.name);
+                return;
+            }
+            if (!peer.canEditSettings) return;
+            if (['start', 'reset', 'set_interval', 'set_control', 'set_advanced'].includes(action)) {
+                mutateStateAuthoritatively(action, payload || {}, peer.name);
+            }
+        }
+
+        function handleIncomingState(data, senderPeerId) {
+            if (sync.mode !== 'guest' || senderPeerId !== sync.hostPeerId) return;
+            if (!data || !data.state) return;
+            const incoming = data.state;
+
+            if (sync.hasSyncedState && typeof incoming.version === 'number' && incoming.version < timerState.version) {
+                return;
+            }
+
+            const firstSync = !sync.hasSyncedState;
+            const prevStatus = timerState.status;
+            sync.hasSyncedState = true;
+
+            timerState = {
+                version: Number(incoming.version) || 0,
+                firstDuration: Math.max(1, Math.min(10, parseInt(incoming.firstDuration, 10) || 4)),
+                secondDuration: Math.max(1, Math.min(10, parseInt(incoming.secondDuration, 10) || 6)),
+                controlDuration: Math.max(0, parseInt(incoming.controlDuration, 10) || 0),
+                advancedMode: Boolean(incoming.advancedMode),
+                sessionDuration: Math.max(1000, parseInt(incoming.sessionDuration, 10) || DEFAULT_SESSION_MS),
+                status: incoming.status || 'idle',
+                baseElapsedMs: Math.max(0, Number(incoming.baseElapsedMs) || 0),
+                runStartedAt: incoming.runStartedAt != null ? Number(incoming.runStartedAt) : null,
+                cycleBaseElapsedMs: Math.max(0, Number(incoming.cycleBaseElapsedMs) || 0),
+                statusNote: typeof incoming.statusNote === 'string' ? incoming.statusNote : '',
+            };
+
+            // On first join into an already-running session, avoid an immediate spurious mid-phase beep
+            const suppressBeep = firstSync && timerState.status === 'running';
+            applyStateToUI({ suppressBeep, prevStatus });
+            renderSyncUI();
+        }
+
+        function handleIncomingRoster(data, senderPeerId) {
+            if (sync.mode !== 'guest' || senderPeerId !== sync.hostPeerId) return;
+            if (!data || !Array.isArray(data.peers)) return;
+            sync.roster = data.peers;
+            const me = sync.roster.find(p => p.peerId === sync.selfPeerId);
+            sync.canEditSettings = Boolean(me && me.canEditSettings);
+            updateControlsUI();
+            renderSyncUI();
+        }
+
+        function sendClockPing() {
+            if (sync.mode !== 'guest' || !sync.hostConnected || !sync.actions || !sync.hostPeerId) return;
+            safeSend(sync.actions.cping, { t0: Date.now() }, sync.hostPeerId);
+        }
+
+        function startGuestClockSync() {
+            stopGuestClockSync();
+            sync.clockSamples = [];
+            // Burst of 5 pings spaced 250ms apart for quick, accurate NTP offset convergence
+            for (let i = 0; i < 5; i++) {
+                const id = setTimeout(sendClockPing, i * 250);
+                sync.burstTimeouts.push(id);
+            }
+            sync.pingInterval = setInterval(sendClockPing, 15000);
+        }
+
+        function stopGuestClockSync() {
+            sync.burstTimeouts.forEach(clearTimeout);
+            sync.burstTimeouts = [];
+            if (sync.pingInterval) {
+                clearInterval(sync.pingInterval);
+                sync.pingInterval = null;
+            }
+        }
+
+        function handleClockPong(data, senderPeerId) {
+            if (sync.mode !== 'guest' || senderPeerId !== sync.hostPeerId) return;
+            if (!data || typeof data.t0 !== 'number' || typeof data.t1 !== 'number') return;
+            const t2 = Date.now();
+            const rtt = Math.max(0, t2 - data.t0);
+            const offset = data.t1 - (data.t0 + rtt / 2);
+
+            sync.clockSamples.push({ rtt, offset });
+            if (sync.clockSamples.length > 8) {
+                sync.clockSamples.shift();
+            }
+
+            const prevOffset = sync.clockOffsetMs;
+            sync.clockOffsetMs = computeClockOffsetFromSamples(sync.clockSamples);
+            sync.rttMs = Math.round(rtt);
+
+            // Report RTT so Host can include it in the shared participant list
+            safeSend(sync.actions.rtt, { rttMs: sync.rttMs }, sync.hostPeerId);
+
+            // Re-align timer schedule if clock offset shifted meaningfully while running
+            if (timerState.status === 'running' && Math.abs(sync.clockOffsetMs - prevOffset) >= 20) {
+                tick({ suppressBeep: true });
+            }
+            renderSyncUI();
+        }
+
+        function bindRoomActions(room) {
+            const actions = {
+                hello: room.makeAction('hello'),
+                state: room.makeAction('state'),
+                roster: room.makeAction('roster'),
+                cmd: room.makeAction('cmd'),
+                cping: room.makeAction('cping'),
+                cpong: room.makeAction('cpong'),
+                rtt: room.makeAction('rtt'),
+            };
+
+            actions.hello.onMessage((data, peerArg) => {
+                const peerId = extractPeerId(peerArg);
+                if (!peerId || sync.mode !== 'host') return;
+                const isNew = !sync.peers.has(peerId);
+                const existing = sync.peers.get(peerId) || {
+                    name: generateFunName(),
+                    canEditSettings: false,
+                    rttMs: null,
+                };
+                if (data && typeof data.name === 'string' && data.name.trim()) {
+                    existing.name = sanitizeName(data.name);
+                }
+                sync.peers.set(peerId, existing);
+                if (isNew || (data && data.requestState)) {
+                    broadcastHostState(peerId);
+                }
+                broadcastRoster();
+            });
+
+            actions.state.onMessage((data, peerArg) => {
+                handleIncomingState(data, extractPeerId(peerArg));
+            });
+
+            actions.roster.onMessage((data, peerArg) => {
+                handleIncomingRoster(data, extractPeerId(peerArg));
+            });
+
+            actions.cmd.onMessage((data, peerArg) => {
+                handleIncomingCommand(data, extractPeerId(peerArg));
+            });
+
+            actions.cping.onMessage((data, peerArg) => {
+                const peerId = extractPeerId(peerArg);
+                if (!peerId || sync.mode !== 'host' || !data) return;
+                safeSend(actions.cpong, { t0: data.t0, t1: Date.now() }, peerId);
+            });
+
+            actions.cpong.onMessage((data, peerArg) => {
+                handleClockPong(data, extractPeerId(peerArg));
+            });
+
+            actions.rtt.onMessage((data, peerArg) => {
+                const peerId = extractPeerId(peerArg);
+                if (!peerId || sync.mode !== 'host' || !data) return;
+                const peer = sync.peers.get(peerId);
+                if (peer && typeof data.rttMs === 'number') {
+                    const nextRtt = Math.max(0, Math.round(data.rttMs));
+                    if (peer.rttMs === null || Math.abs(peer.rttMs - nextRtt) >= 3) {
+                        peer.rttMs = nextRtt;
+                        broadcastRoster();
+                    }
+                }
+            });
+
+            return actions;
+        }
+
+        function getSyncUnsupportedReason() {
+            if (!window.isSecureContext || !window.crypto || !window.crypto.subtle) {
+                return 'P2P sync requires HTTPS (or http://localhost). Open via HTTPS or GitHub Pages instead of a plain HTTP IP address.';
+            }
+            if (typeof RTCPeerConnection === 'undefined') {
+                return 'This browser does not support WebRTC P2P sync.';
+            }
+            return null;
+        }
+
+        async function startHostingSession() {
+            initAudio();
+            showSyncError('', 'solo');
+            showSyncError('', 'active');
+
+            const unsupported = getSyncUnsupportedReason();
+            if (unsupported) {
+                showSyncError(unsupported, 'solo');
+                return;
+            }
+
+            const hostBtn = document.getElementById('hostSyncBtn');
+            hostBtn.disabled = true;
+            hostBtn.textContent = 'Starting sync...';
+
+            try {
+                const { joinRoom } = await loadTrystero();
+                const roomId = randomToken(10);
+                const password = randomToken(16);
+                const room = joinRoom({ appId: SYNC_APP_ID, password }, roomId);
+                const self = await room.getSelf();
+
+                sync.mode = 'host';
+                sync.room = room;
+                sync.roomId = roomId;
+                sync.password = password;
+                sync.selfPeerId = self.peerId;
+                sync.hostPeerId = self.peerId;
+                sync.hostConnected = true;
+                sync.canEditSettings = true;
+                sync.clockOffsetMs = 0;
+                sync.peers.clear();
+                sync.inviteUrl = `${window.location.origin}${window.location.pathname}#sync=${roomId}.${password}.${self.peerId}`;
+
+                sync.actions = bindRoomActions(room);
+
+                room.onPeerJoin((peerArg) => {
+                    const peerId = extractPeerId(peerArg);
+                    if (!peerId || peerId === sync.selfPeerId) return;
+                    if (!sync.peers.has(peerId)) {
+                        sync.peers.set(peerId, {
+                            name: 'Connecting...',
+                            canEditSettings: false,
+                            rttMs: null,
+                        });
+                    }
+                    broadcastHostState(peerId);
+                    broadcastRoster();
+                });
+
+                room.onPeerLeave((peerArg) => {
+                    const peerId = extractPeerId(peerArg);
+                    if (!peerId) return;
+                    if (sync.peers.delete(peerId)) {
+                        broadcastRoster();
+                    }
+                });
+
+                sync.roster = buildHostRoster();
+                document.getElementById('activeNameInput').value = sync.selfName;
+                updateControlsUI();
+                renderSyncUI();
+            } catch (err) {
+                console.error(err);
+                sync.mode = 'solo';
+                renderSyncUI();
+                showSyncError('Could not start P2P sync. Please check your internet connection.', 'solo');
+            } finally {
+                hostBtn.disabled = false;
+                hostBtn.textContent = 'Sync with others';
+            }
+        }
+
+        async function joinInvitedSession(invite) {
+            initAudio();
+            showSyncError('', 'join');
+
+            const unsupported = getSyncUnsupportedReason();
+            if (unsupported) {
+                showSyncError(unsupported, 'join');
+                return;
+            }
+
+            const joinBtn = document.getElementById('joinSyncBtn');
+            joinBtn.disabled = true;
+            joinBtn.textContent = 'Connecting...';
+
+            try {
+                const nameInput = document.getElementById('joinNameInput');
+                sync.selfName = sanitizeName(nameInput.value);
+                nameInput.value = sync.selfName;
+
+                const { joinRoom } = await loadTrystero();
+                const room = joinRoom({ appId: SYNC_APP_ID, password: invite.password }, invite.roomId);
+                const self = await room.getSelf();
+
+                sync.mode = 'guest';
+                sync.room = room;
+                sync.roomId = invite.roomId;
+                sync.password = invite.password;
+                sync.hostPeerId = invite.hostPeerId;
+                sync.selfPeerId = self.peerId;
+                sync.hostConnected = false;
+                sync.hasSyncedState = false;
+                sync.canEditSettings = false;
+                sync.clockOffsetMs = 0;
+                sync.clockSamples = [];
+                sync.rttMs = null;
+                sync.roster = [{
+                    peerId: self.peerId,
+                    name: sync.selfName,
+                    isHost: false,
+                    canEditSettings: false,
+                    rttMs: null,
+                }];
+
+                sync.actions = bindRoomActions(room);
+
+                room.onPeerJoin((peerArg) => {
+                    const peerId = extractPeerId(peerArg);
+                    if (!peerId) return;
+                    if (peerId === sync.hostPeerId) {
+                        sync.hostConnected = true;
+                        clearWaitingHintTimer();
+                        safeSend(sync.actions.hello, { name: sync.selfName, requestState: true }, sync.hostPeerId);
+                        startGuestClockSync();
+                        updateControlsUI();
+                        renderSyncUI();
+                    }
+                });
+
+                room.onPeerLeave((peerArg) => {
+                    const peerId = extractPeerId(peerArg);
+                    if (peerId === sync.hostPeerId) {
+                        sync.hostConnected = false;
+                        stopGuestClockSync();
+                        // Keep timer running locally seamlessly if active!
+                        updateControlsUI();
+                        renderSyncUI();
+                    }
+                });
+
+                // Check if host already connected synchronously
+                const existingPeers = room.getPeers ? room.getPeers() : {};
+                if (existingPeers && existingPeers[sync.hostPeerId]) {
+                    sync.hostConnected = true;
+                    safeSend(sync.actions.hello, { name: sync.selfName, requestState: true }, sync.hostPeerId);
+                    startGuestClockSync();
+                } else {
+                    clearWaitingHintTimer();
+                    sync.waitingHintTimeout = setTimeout(() => {
+                        if (sync.mode === 'guest' && !sync.hostConnected && !sync.hasSyncedState) {
+                            showSyncError('Still waiting for host... Make sure the host still has this session open.');
+                        }
+                    }, 12000);
+                }
+
+                document.getElementById('activeNameInput').value = sync.selfName;
+                updateControlsUI();
+                renderSyncUI();
+            } catch (err) {
+                console.error(err);
+                sync.mode = 'joining';
+                showSyncError('Could not connect to P2P session. Please try again.', 'join');
+            } finally {
+                joinBtn.disabled = false;
+                joinBtn.textContent = 'Join & Enable Sound';
+            }
+        }
+
+        function clearWaitingHintTimer() {
+            if (sync.waitingHintTimeout) {
+                clearTimeout(sync.waitingHintTimeout);
+                sync.waitingHintTimeout = null;
+            }
+        }
+
+        async function leaveSyncSession() {
+            clearWaitingHintTimer();
+            stopGuestClockSync();
+            const activeRoom = sync.room;
+
+            // Convert current host-clock runStartedAt back to local Date.now() so solo timer continues seamlessly
+            if (sync.mode === 'guest' && timerState.status === 'running' && timerState.runStartedAt !== null) {
+                timerState.baseElapsedMs = getElapsedMs(getSyncedNow());
+                timerState.runStartedAt = Date.now();
+            }
+
+            sync.mode = 'solo';
+            sync.room = null;
+            sync.actions = null;
+            sync.roomId = null;
+            sync.password = null;
+            sync.hostPeerId = null;
+            sync.selfPeerId = null;
+            sync.inviteUrl = '';
+            sync.hostConnected = false;
+            sync.hasSyncedState = false;
+            sync.canEditSettings = true;
+            sync.clockOffsetMs = 0;
+            sync.clockSamples = [];
+            sync.rttMs = null;
+            sync.peers.clear();
+            sync.roster = [];
+            sync.pendingInvite = null;
+
+            clearInviteHash();
+            showSyncError('');
+            updateControlsUI();
+            renderSyncUI();
+
+            if (activeRoom) {
+                try {
+                    await activeRoom.leave();
+                } catch (e) {}
+            }
+        }
+
+        function togglePeerSettingsPermission(targetPeerId) {
+            if (sync.mode !== 'host') return;
+            const peer = sync.peers.get(targetPeerId);
+            if (!peer) return;
+            peer.canEditSettings = !peer.canEditSettings;
+            broadcastRoster();
+        }
+
+        // =====================================================================
+        // Sync UI Rendering
+        // =====================================================================
+        function showSyncError(message, target = 'active') {
+            const id = target === 'join'
+                ? 'syncJoinError'
+                : (target === 'solo' ? 'syncSoloError' : 'syncError');
+            const el = document.getElementById(id);
+            el.textContent = message || '';
+            el.hidden = !message;
+        }
+
+        function renderSyncUI() {
+            const triggerRow = document.getElementById('syncTriggerRow');
+            const joinCard = document.getElementById('syncJoinCard');
+            const activeCard = document.getElementById('syncActiveCard');
+            const inviteRow = document.getElementById('syncInviteRow');
+            const shareBtn = document.getElementById('shareInviteBtn');
+            const leaveBtn = document.getElementById('leaveSyncBtn');
+            const dot = document.getElementById('syncStatusDot');
+            const title = document.getElementById('syncStatusTitle');
+            const hint = document.getElementById('syncHint');
+
+            triggerRow.hidden = sync.mode !== 'solo';
+            joinCard.hidden = sync.mode !== 'joining';
+            activeCard.hidden = sync.mode !== 'host' && sync.mode !== 'guest';
+
+            if (sync.mode === 'joining') {
+                const joinInput = document.getElementById('joinNameInput');
+                if (!joinInput.value) joinInput.value = sync.selfName;
+                return;
+            }
+
+            if (sync.mode !== 'host' && sync.mode !== 'guest') return;
+
+            inviteRow.hidden = sync.mode !== 'host';
+            shareBtn.hidden = !(sync.mode === 'host' && typeof navigator.share === 'function');
+            leaveBtn.textContent = sync.mode === 'host' ? 'End Sync' : 'Leave';
+
+            dot.className = 'sync-dot';
+            if (sync.mode === 'host') {
+                dot.classList.add('connected');
+                const guestCount = sync.peers.size;
+                title.textContent = guestCount > 0
+                    ? `Hosting (${guestCount} joined)`
+                    : 'Hosting · Ready to share';
+                hint.textContent = 'Anyone can pause · Toggle permissions per guest above';
+                hint.hidden = false;
+            } else if (sync.hostConnected) {
+                dot.classList.add('connected');
+                const hostEntry = sync.roster.find(p => p.isHost);
+                title.textContent = hostEntry ? `Synced with ${hostEntry.name}` : 'Synced with host';
+                hint.textContent = sync.canEditSettings
+                    ? 'Host allowed you to edit settings'
+                    : 'Host controls settings · Anyone can pause';
+                hint.hidden = false;
+                showSyncError('');
+            } else if (sync.hasSyncedState) {
+                dot.classList.add('disconnected');
+                title.textContent = timerState.status === 'running'
+                    ? 'Host disconnected · Continuing locally'
+                    : 'Host disconnected';
+                hint.textContent = 'Timer stays active locally · Click Leave to switch to solo mode';
+                hint.hidden = false;
+            } else {
+                dot.classList.add('connecting');
+                title.textContent = 'Connecting to host...';
+                hint.hidden = true;
+            }
+
+            // Render participant roster (DOM nodes only, XSS-safe)
+            const rosterTitle = document.getElementById('syncRosterTitle');
+            const rosterList = document.getElementById('syncRosterList');
+            rosterList.innerHTML = '';
+
+            const displayRoster = sync.roster.length > 0
+                ? sync.roster
+                : [{ peerId: sync.selfPeerId, name: sync.selfName, isHost: sync.mode === 'host', canEditSettings: sync.canEditSettings, rttMs: sync.rttMs }];
+
+            rosterTitle.textContent = `Connected (${displayRoster.length})`;
+
+            displayRoster.forEach(person => {
+                const li = document.createElement('li');
+                li.className = 'sync-peer-row';
+
+                const left = document.createElement('div');
+                left.className = 'sync-peer-left';
+
+                const peerDot = document.createElement('span');
+                peerDot.className = 'sync-dot connected';
+                left.appendChild(peerDot);
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'sync-peer-name';
+                nameSpan.textContent = person.name;
+                left.appendChild(nameSpan);
+
+                if (person.isHost) {
+                    const hostBadge = document.createElement('span');
+                    hostBadge.className = 'sync-badge';
+                    hostBadge.textContent = 'Host';
+                    left.appendChild(hostBadge);
+                }
+                if (person.peerId === sync.selfPeerId) {
+                    const youBadge = document.createElement('span');
+                    youBadge.className = 'sync-badge you';
+                    youBadge.textContent = 'You';
+                    left.appendChild(youBadge);
+                } else if (!person.isHost && person.canEditSettings && sync.mode !== 'host') {
+                    const editBadge = document.createElement('span');
+                    editBadge.className = 'sync-badge edit';
+                    editBadge.textContent = 'Can edit';
+                    left.appendChild(editBadge);
+                }
+
+                const right = document.createElement('div');
+                right.className = 'sync-peer-right';
+
+                const shownRtt = person.peerId === sync.selfPeerId && sync.mode === 'guest'
+                    ? sync.rttMs
+                    : person.rttMs;
+                if (typeof shownRtt === 'number') {
+                    const rttSpan = document.createElement('span');
+                    rttSpan.className = 'sync-rtt';
+                    rttSpan.textContent = `${shownRtt}ms`;
+                    right.appendChild(rttSpan);
+                }
+
+                if (sync.mode === 'host' && !person.isHost) {
+                    const permBtn = document.createElement('button');
+                    permBtn.type = 'button';
+                    permBtn.className = `perm-toggle-btn${person.canEditSettings ? ' allowed' : ''}`;
+                    permBtn.textContent = person.canEditSettings ? 'Settings: Allowed' : 'Settings: Blocked';
+                    permBtn.title = person.canEditSettings
+                        ? 'Click to block this participant from changing settings'
+                        : 'Click to allow this participant to change settings';
+                    permBtn.addEventListener('click', () => togglePeerSettingsPermission(person.peerId));
+                    right.appendChild(permBtn);
+                }
+
+                li.appendChild(left);
+                li.appendChild(right);
+                rosterList.appendChild(li);
+            });
+
+            updateAudioUnlockUI();
+        }
+
+        function handleSelfNameChange(newName) {
+            const clean = sanitizeName(newName);
+            sync.selfName = clean;
+            document.getElementById('activeNameInput').value = clean;
+            document.getElementById('joinNameInput').value = clean;
+
+            if (sync.mode === 'host') {
+                broadcastRoster();
+            } else if (sync.mode === 'guest' && sync.hostConnected && sync.actions && sync.hostPeerId) {
+                safeSend(sync.actions.hello, { name: clean }, sync.hostPeerId);
+            }
+        }
+
+        // =====================================================================
+        // Event Listeners — Timer Controls
+        // =====================================================================
         document.querySelectorAll('.preset-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                if (isRunning) return;
-                
-                document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                
-                firstDuration = parseInt(btn.dataset.first);
-                secondDuration = parseInt(btn.dataset.second);
-                
-                // Clear custom inputs
-                document.getElementById('customInhale').value = '';
-                document.getElementById('customExhale').value = '';
-                
-                createBars();
-                setStatus('');
+                if (btn.disabled) return;
+                dispatchAction('set_interval', {
+                    firstDuration: parseInt(btn.dataset.first, 10),
+                    secondDuration: parseInt(btn.dataset.second, 10),
+                });
             });
         });
 
-        // Control pause duration buttons
         document.querySelectorAll('.control-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                document.querySelectorAll('.control-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                controlDuration = parseInt(btn.dataset.control);
-                document.getElementById('controlContainer').style.display = controlDuration > 0 ? 'flex' : 'none';
-                
-                // Clear custom pause input
-                document.getElementById('customPause').value = '';
+                if (btn.disabled) return;
+                dispatchAction('set_control', {
+                    controlDuration: parseInt(btn.dataset.control, 10),
+                });
             });
         });
 
-        // Custom pause apply button
         document.getElementById('applyPause').addEventListener('click', () => {
             const pauseInput = document.getElementById('customPause');
             const pauseVal = parseFloat(pauseInput.value);
-            
             if (!isNaN(pauseVal) && pauseVal >= 0) {
-                controlDuration = Math.round(pauseVal * 1000);
-                
-                // Deselect preset buttons
-                document.querySelectorAll('.control-btn').forEach(b => b.classList.remove('active'));
-                
-                // Show/hide control indicator
-                document.getElementById('controlContainer').style.display = controlDuration > 0 ? 'flex' : 'none';
+                dispatchAction('set_control', {
+                    controlDuration: Math.round(pauseVal * 1000),
+                });
             }
         });
 
-        // Start button
-        document.getElementById('startBtn').addEventListener('click', toggleTimer);
-
-        // Reset button
-        document.getElementById('resetBtn').addEventListener('click', resetSession);
-
-        // Advanced mode checkbox
-        document.getElementById('advancedMode').addEventListener('change', (e) => {
-            advancedMode = e.target.checked;
-            document.getElementById('gapContainer').style.display = advancedMode ? 'flex' : 'none';
+        document.getElementById('applyCustom').addEventListener('click', () => {
+            const inhaleVal = parseInt(document.getElementById('customInhale').value, 10);
+            const exhaleVal = parseInt(document.getElementById('customExhale').value, 10);
+            if (inhaleVal >= 1 && inhaleVal <= 10 && exhaleVal >= 1 && exhaleVal <= 10) {
+                dispatchAction('set_interval', {
+                    firstDuration: inhaleVal,
+                    secondDuration: exhaleVal,
+                });
+            }
         });
 
-        // Separate sounds checkbox
+        document.getElementById('startBtn').addEventListener('click', () => {
+            initAudio();
+            if (timerState.status === 'running' || timerState.status === 'paused') {
+                dispatchAction('toggle_pause');
+            } else {
+                dispatchAction('start');
+            }
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            dispatchAction('reset');
+        });
+
+        document.getElementById('advancedMode').addEventListener('change', (e) => {
+            dispatchAction('set_advanced', { advancedMode: e.target.checked });
+        });
+
+        // Separate inhale/exhale sound stays strictly local
         document.getElementById('separateSounds').addEventListener('change', (e) => {
             separateSounds = e.target.checked;
         });
 
-        // Custom duration apply button
-        document.getElementById('applyCustom').addEventListener('click', () => {
-            if (isRunning) return;
-            
-            const inhaleInput = document.getElementById('customInhale');
-            const exhaleInput = document.getElementById('customExhale');
-            
-            const inhaleVal = parseInt(inhaleInput.value);
-            const exhaleVal = parseInt(exhaleInput.value);
-            
-            if (inhaleVal >= 1 && inhaleVal <= 10 && exhaleVal >= 1 && exhaleVal <= 10) {
-                firstDuration = inhaleVal;
-                secondDuration = exhaleVal;
-                
-                // Deselect preset buttons
-                document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-                
-                createBars();
-                setStatus('');
+        // =====================================================================
+        // Event Listeners — Sync UI
+        // =====================================================================
+        document.getElementById('hostSyncBtn').addEventListener('click', startHostingSession);
+
+        document.getElementById('joinSyncBtn').addEventListener('click', () => {
+            if (sync.pendingInvite) {
+                joinInvitedSession(sync.pendingInvite);
             }
         });
 
+        document.getElementById('cancelJoinBtn').addEventListener('click', () => {
+            sync.pendingInvite = null;
+            sync.mode = 'solo';
+            clearInviteHash();
+            updateControlsUI();
+            renderSyncUI();
+        });
+
+        document.getElementById('leaveSyncBtn').addEventListener('click', leaveSyncSession);
+
+        document.getElementById('audioUnlockBtn').addEventListener('click', () => {
+            initAudio();
+        });
+
+        document.getElementById('copyInviteBtn').addEventListener('click', async () => {
+            if (!sync.inviteUrl) return;
+            const btn = document.getElementById('copyInviteBtn');
+            try {
+                await navigator.clipboard.writeText(sync.inviteUrl);
+                btn.textContent = 'Copied!';
+            } catch (e) {
+                window.prompt('Copy invite link:', sync.inviteUrl);
+                btn.textContent = 'Copy Invite Link';
+                return;
+            }
+            setTimeout(() => {
+                btn.textContent = 'Copy Invite Link';
+            }, 2000);
+        });
+
+        document.getElementById('shareInviteBtn').addEventListener('click', async () => {
+            if (!sync.inviteUrl || typeof navigator.share !== 'function') return;
+            try {
+                await navigator.share({
+                    title: 'Breathing Interval Timer',
+                    text: 'Join my synced breathing session',
+                    url: sync.inviteUrl,
+                });
+            } catch (e) {
+                // User cancelled share sheet
+            }
+        });
+
+        document.getElementById('joinShuffleNameBtn').addEventListener('click', () => {
+            const name = generateFunName();
+            sync.selfName = name;
+            document.getElementById('joinNameInput').value = name;
+        });
+
+        document.getElementById('activeShuffleNameBtn').addEventListener('click', () => {
+            handleSelfNameChange(generateFunName());
+        });
+
+        let nameDebounce = null;
+        document.getElementById('activeNameInput').addEventListener('input', (e) => {
+            clearTimeout(nameDebounce);
+            const val = e.target.value;
+            nameDebounce = setTimeout(() => {
+                if (val.trim()) handleSelfNameChange(val);
+            }, 300);
+        });
+        document.getElementById('activeNameInput').addEventListener('blur', (e) => {
+            clearTimeout(nameDebounce);
+            handleSelfNameChange(e.target.value);
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && timerState.status === 'running') {
+                requestWakeLock();
+                tick({ suppressBeep: false });
+            }
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (sync.room) {
+                try {
+                    sync.room.leave();
+                } catch (e) {}
+            }
+        });
+
+        function checkInviteHashOnLoad() {
+            const invite = parseInviteHash();
+            if (invite && sync.mode === 'solo') {
+                sync.pendingInvite = invite;
+                sync.mode = 'joining';
+                document.getElementById('joinNameInput').value = sync.selfName;
+                renderSyncUI();
+            }
+        }
+
+        window.addEventListener('hashchange', checkInviteHashOnLoad);
+
+        // =====================================================================
         // Initialize
-        createBars();
-        updateSessionDisplay();
-        document.getElementById('gapContainer').style.display = 'none';
-        document.getElementById('controlContainer').style.display = 'none';
+        // =====================================================================
+        syncSettingsUIFromState();
+        updateSessionDisplay(timerState.sessionDuration);
+        updateControlsUI();
+        renderSyncUI();
+        checkInviteHashOnLoad();
     </script>
 </body>
 </html>
