@@ -791,17 +791,6 @@
         
         <div class="advanced-setting">
             <label class="checkbox-label">
-                <input type="checkbox" id="separateSounds">
-                <span>Separate inhale/exhale sound</span>
-                <span class="tooltip-wrapper">
-                    <span class="tooltip-icon">?</span>
-                    <span class="tooltip-text">When enabled, uses a higher tone for inhale and a lower, warmer tone for exhale.</span>
-                </span>
-            </label>
-        </div>
-        
-        <div class="advanced-setting">
-            <label class="checkbox-label">
                 <input type="checkbox" id="advancedMode">
                 <span>Separate gap before each inhale/exhale</span>
                 <span class="tooltip-wrapper">
@@ -915,8 +904,8 @@
         };
 
         // Local-only audio & runtime state
-        let separateSounds = false;
         let audioCtx = null;
+        let audioMaster = null;
         let wakeLock = null;
         let tickTimeout = null;
         let lastPlayedBeepKey = null;
@@ -1171,6 +1160,13 @@
                 const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
                 if (!AudioContextCtor) return null;
                 audioCtx = new AudioContextCtor();
+                audioMaster = audioCtx.createDynamicsCompressor();
+                audioMaster.threshold.value = -12;
+                audioMaster.knee.value = 18;
+                audioMaster.ratio.value = 3;
+                audioMaster.attack.value = 0.01;
+                audioMaster.release.value = 0.2;
+                audioMaster.connect(audioCtx.destination);
                 audioCtx.addEventListener('statechange', updateAudioUnlockUI);
             }
             if (audioCtx.state === 'suspended') {
@@ -1192,74 +1188,166 @@
             btn.hidden = !needsUnlock;
         }
 
-        function playTone(freq, peakGain, attackSec, durationSec, delaySec = 0) {
+        function playRelaxingTone({
+            freq,
+            peakGain,
+            attackSec,
+            decaySec,
+            detuneHz = 0.7,
+            harmonics = [],
+            filterStartHz = 1200,
+            filterEndHz = 500,
+            delaySec = 0,
+        }) {
             initAudio();
             if (!isAudioReady()) {
                 updateAudioUnlockUI();
                 return;
             }
-            const oscillator = audioCtx.createOscillator();
-            const gainNode = audioCtx.createGain();
-
-            oscillator.connect(gainNode);
-            gainNode.connect(audioCtx.destination);
-
-            oscillator.frequency.value = freq;
-            oscillator.type = 'sine';
 
             const startTime = audioCtx.currentTime + delaySec;
-            gainNode.gain.setValueAtTime(0.01, startTime);
-            gainNode.gain.linearRampToValueAtTime(peakGain, startTime + attackSec);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + durationSec);
+            const endTime = startTime + attackSec + decaySec;
+            const stopTime = endTime + 0.03;
 
-            oscillator.start(startTime);
-            oscillator.stop(startTime + durationSec);
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.Q.value = 0.6;
+            filter.frequency.setValueAtTime(filterStartHz, startTime);
+            filter.frequency.exponentialRampToValueAtTime(filterEndHz, endTime);
+            filter.connect(audioMaster || audioCtx.destination);
+
+            // Soft felt-mallet attack and natural exponential decay on the warm fundamental
+            const bodyGain = audioCtx.createGain();
+            bodyGain.gain.setValueAtTime(0.0001, startTime);
+            bodyGain.gain.linearRampToValueAtTime(peakGain * 0.85, startTime + attackSec * 0.6);
+            bodyGain.gain.linearRampToValueAtTime(peakGain, startTime + attackSec);
+            bodyGain.gain.exponentialRampToValueAtTime(0.0001, endTime);
+            bodyGain.gain.linearRampToValueAtTime(0, endTime + 0.02);
+            bodyGain.connect(filter);
+
+            // Primary fundamental + gently detuned twin for organic singing-bowl shimmer
+            const mainOsc = audioCtx.createOscillator();
+            const mainMix = audioCtx.createGain();
+            mainOsc.type = 'sine';
+            mainOsc.frequency.value = freq;
+            mainMix.gain.value = 0.78;
+            mainOsc.connect(mainMix);
+            mainMix.connect(bodyGain);
+
+            const shimmerOsc = audioCtx.createOscillator();
+            const shimmerMix = audioCtx.createGain();
+            shimmerOsc.type = 'sine';
+            shimmerOsc.frequency.value = freq + detuneHz;
+            shimmerMix.gain.value = 0.22;
+            shimmerOsc.connect(shimmerMix);
+            shimmerMix.connect(bodyGain);
+
+            mainOsc.start(startTime);
+            shimmerOsc.start(startTime);
+            mainOsc.stop(stopTime);
+            shimmerOsc.stop(stopTime);
+
+            // Soft acoustic overtones that bloom on onset and melt away faster than the fundamental
+            harmonics.forEach((h) => {
+                const hOsc = audioCtx.createOscillator();
+                const hGain = audioCtx.createGain();
+                const hAttack = attackSec * 0.8;
+                const hEnd = startTime + hAttack + h.decaySec;
+
+                hOsc.type = 'sine';
+                hOsc.frequency.value = freq * h.ratio;
+
+                hGain.gain.setValueAtTime(0.0001, startTime);
+                hGain.gain.linearRampToValueAtTime(peakGain * h.gain, startTime + hAttack);
+                hGain.gain.exponentialRampToValueAtTime(0.0001, hEnd);
+                hGain.gain.linearRampToValueAtTime(0, hEnd + 0.02);
+
+                hOsc.connect(hGain);
+                hGain.connect(filter);
+
+                hOsc.start(startTime);
+                hOsc.stop(hEnd + 0.03);
+            });
+
+            mainOsc.onended = () => {
+                filter.disconnect();
+            };
         }
 
+        // Inhale: higher, gently uplifting E4 (329.63 Hz) warm singing-bowl tone
         function playBeepInhale() {
-            playTone(680, 0.2, 0.03, 0.22);
+            playRelaxingTone({
+                freq: 329.63,
+                peakGain: 0.22,
+                attackSec: 0.08,
+                decaySec: 2.0,
+                detuneHz: 0.85,
+                harmonics: [
+                    { ratio: 2, gain: 0.14, decaySec: 0.85 },
+                    { ratio: 3, gain: 0.03, decaySec: 0.45 },
+                ],
+                filterStartHz: 1400,
+                filterEndHz: 620,
+            });
         }
 
+        // Exhale: lower, grounding A3 (220 Hz — perfect fifth below inhale) warm release tone
         function playBeepExhale() {
-            playTone(540, 0.2, 0.03, 0.25);
+            playRelaxingTone({
+                freq: 220.0,
+                peakGain: 0.26,
+                attackSec: 0.11,
+                decaySec: 2.5,
+                detuneHz: 0.6,
+                harmonics: [
+                    { ratio: 2, gain: 0.16, decaySec: 1.0 },
+                ],
+                filterStartHz: 960,
+                filterEndHz: 420,
+            });
         }
 
-        function playBeep() {
-            playTone(660, 0.2, 0.03, 0.25);
-        }
-
+        // Hold: quiet, grounded E3 (164.81 Hz — perfect fourth below exhale) stillness cue
         function playBeepLow() {
-            playTone(330, 0.18, 0.04, 0.3);
+            playRelaxingTone({
+                freq: 164.81,
+                peakGain: 0.2,
+                attackSec: 0.11,
+                decaySec: 2.1,
+                detuneHz: 0.45,
+                harmonics: [
+                    { ratio: 2, gain: 0.18, decaySec: 0.9 },
+                ],
+                filterStartHz: 720,
+                filterEndHz: 320,
+            });
         }
 
+        // Session complete: gentle ascending A major singing-bowl chime
         function playCompletionSound() {
-            initAudio();
-            if (!isAudioReady()) return;
-            const notes = [523, 659, 784]; // C5, E5, G5
+            const notes = [220.0, 277.18, 329.63, 440.0]; // A3, C#4, E4, A4
             notes.forEach((freq, i) => {
-                const oscillator = audioCtx.createOscillator();
-                const gainNode = audioCtx.createGain();
-
-                oscillator.connect(gainNode);
-                gainNode.connect(audioCtx.destination);
-
-                oscillator.frequency.value = freq;
-                oscillator.type = 'sine';
-
-                const startTime = audioCtx.currentTime + i * 0.2;
-                gainNode.gain.setValueAtTime(0.3, startTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.4);
-
-                oscillator.start(startTime);
-                oscillator.stop(startTime + 0.4);
+                playRelaxingTone({
+                    freq,
+                    peakGain: 0.15,
+                    attackSec: 0.1,
+                    decaySec: 3.2,
+                    detuneHz: 0.7,
+                    harmonics: [
+                        { ratio: 2, gain: 0.1, decaySec: 1.1 },
+                    ],
+                    filterStartHz: 1200,
+                    filterEndHz: 500,
+                    delaySec: i * 0.32,
+                });
             });
         }
 
         function playBeepForType(beepType) {
             if (beepType === 'inhale') {
-                separateSounds ? playBeepInhale() : playBeep();
+                playBeepInhale();
             } else if (beepType === 'exhale') {
-                separateSounds ? playBeepExhale() : playBeep();
+                playBeepExhale();
             } else if (beepType === 'hold') {
                 playBeepLow();
             }
@@ -2333,11 +2421,6 @@
 
         document.getElementById('advancedMode').addEventListener('change', (e) => {
             dispatchAction('set_advanced', { advancedMode: e.target.checked });
-        });
-
-        // Separate inhale/exhale sound stays strictly local
-        document.getElementById('separateSounds').addEventListener('change', (e) => {
-            separateSounds = e.target.checked;
         });
 
         // =====================================================================
