@@ -906,6 +906,7 @@
         // Local-only audio & runtime state
         let audioCtx = null;
         let audioMaster = null;
+        const activePhaseVoices = new Set();
         let wakeLock = null;
         let tickTimeout = null;
         let lastPlayedBeepKey = null;
@@ -937,6 +938,7 @@
                     statusText: 'Inhale',
                     beepType: (!state.advancedMode && barIndex === 0) ? 'inhale' : null,
                     beepKey: `${cycleIndex}:inhale`,
+                    beepDurationSec: Math.max(0.25, (inhaleEnd - t) / 1000),
                     nextBoundaryInMs: Math.max(1, (barIndex + 1) * 1000 - t),
                 };
             }
@@ -952,6 +954,7 @@
                         statusText: '',
                         beepType: 'exhale',
                         beepKey: `${cycleIndex}:gap1`,
+                        beepDurationSec: Math.max(0.25, (gap1End - t) / 1000 + state.secondDuration),
                         nextBoundaryInMs: Math.max(1, gap1End - t),
                     };
                 }
@@ -969,6 +972,7 @@
                     statusText: 'Exhale',
                     beepType: (!state.advancedMode && barIndex === 0) ? 'exhale' : null,
                     beepKey: `${cycleIndex}:exhale`,
+                    beepDurationSec: Math.max(0.25, (exhaleEnd - t) / 1000),
                     nextBoundaryInMs: Math.max(1, cursor + (barIndex + 1) * 1000 - t),
                 };
             }
@@ -984,6 +988,7 @@
                         statusText: 'Hold...',
                         beepType: 'hold',
                         beepKey: `${cycleIndex}:hold`,
+                        beepDurationSec: Math.max(0.25, (holdEnd - t) / 1000),
                         nextBoundaryInMs: Math.max(1, holdEnd - t),
                     };
                 }
@@ -998,6 +1003,7 @@
                 statusText: 'Restart',
                 beepType: 'inhale',
                 beepKey: `${cycleIndex}:gap2`,
+                beepDurationSec: Math.max(0.25, (cycleMs - t) / 1000 + state.firstDuration),
                 nextBoundaryInMs: Math.max(1, cycleMs - t),
             };
         }
@@ -1188,16 +1194,39 @@
             btn.hidden = !needsUnlock;
         }
 
+        function fadeOutActiveVoices(fadeSec = 0.22) {
+            if (!audioCtx || activePhaseVoices.size === 0) return;
+            const now = audioCtx.currentTime;
+            for (const voice of activePhaseVoices) {
+                activePhaseVoices.delete(voice);
+                try {
+                    const current = Math.max(0.0001, voice.voiceGain.gain.value);
+                    voice.voiceGain.gain.cancelScheduledValues(now);
+                    voice.voiceGain.gain.setValueAtTime(current, now);
+                    voice.voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
+                    voice.voiceGain.gain.linearRampToValueAtTime(0, now + fadeSec + 0.02);
+                } catch (e) {}
+                setTimeout(() => {
+                    try {
+                        voice.voiceGain.disconnect();
+                        voice.filter.disconnect();
+                    } catch (e) {}
+                }, Math.round((fadeSec + 0.05) * 1000));
+            }
+        }
+
         function playRelaxingTone({
             freq,
             peakGain,
             attackSec,
-            decaySec,
-            detuneHz = 0.7,
+            durationSec,
+            endLevelRatio = 0.05,
+            detuneHz = 0.5,
             harmonics = [],
             filterStartHz = 1200,
-            filterEndHz = 500,
+            filterEndHz = 400,
             delaySec = 0,
+            trackAsPhaseVoice = true,
         }) {
             initAudio();
             if (!isAudioReady()) {
@@ -1205,32 +1234,46 @@
                 return;
             }
 
+            const totalSec = Math.max(0.25, durationSec);
+            const effAttack = Math.min(attackSec, totalSec * 0.2);
+            const effTail = endLevelRatio ? Math.min(0.28, totalSec * 0.18) : 0;
+
             const startTime = audioCtx.currentTime + delaySec;
-            const endTime = startTime + attackSec + decaySec;
+            const endTime = startTime + totalSec;
+            const fadeEndTime = Math.max(startTime + effAttack + 0.04, endTime - effTail);
             const stopTime = endTime + 0.03;
+
+            // Outer unity gain allows click-free fade-out on pause/reset without disturbing the note envelope
+            const voiceGain = audioCtx.createGain();
+            voiceGain.gain.setValueAtTime(1, startTime);
+            voiceGain.connect(audioMaster || audioCtx.destination);
 
             const filter = audioCtx.createBiquadFilter();
             filter.type = 'lowpass';
             filter.Q.value = 0.6;
             filter.frequency.setValueAtTime(filterStartHz, startTime);
             filter.frequency.exponentialRampToValueAtTime(filterEndHz, endTime);
-            filter.connect(audioMaster || audioCtx.destination);
+            filter.connect(voiceGain);
 
-            // Soft felt-mallet attack and natural exponential decay on the warm fundamental
+            // Soft felt-mallet bloom, then steady decibel-linear fade down to a quiet whisper by interval end
             const bodyGain = audioCtx.createGain();
             bodyGain.gain.setValueAtTime(0.0001, startTime);
-            bodyGain.gain.linearRampToValueAtTime(peakGain * 0.85, startTime + attackSec * 0.6);
-            bodyGain.gain.linearRampToValueAtTime(peakGain, startTime + attackSec);
+            bodyGain.gain.linearRampToValueAtTime(peakGain * 0.85, startTime + effAttack * 0.6);
+            bodyGain.gain.linearRampToValueAtTime(peakGain, startTime + effAttack);
+            if (endLevelRatio && fadeEndTime < endTime) {
+                const quietGain = Math.max(0.0001, peakGain * endLevelRatio);
+                bodyGain.gain.exponentialRampToValueAtTime(quietGain, fadeEndTime);
+            }
             bodyGain.gain.exponentialRampToValueAtTime(0.0001, endTime);
             bodyGain.gain.linearRampToValueAtTime(0, endTime + 0.02);
             bodyGain.connect(filter);
 
-            // Primary fundamental + gently detuned twin for organic singing-bowl shimmer
+            // Primary fundamental + gently detuned twin for slow organic singing-bowl shimmer
             const mainOsc = audioCtx.createOscillator();
             const mainMix = audioCtx.createGain();
             mainOsc.type = 'sine';
             mainOsc.frequency.value = freq;
-            mainMix.gain.value = 0.78;
+            mainMix.gain.value = 0.82;
             mainOsc.connect(mainMix);
             mainMix.connect(bodyGain);
 
@@ -1238,7 +1281,7 @@
             const shimmerMix = audioCtx.createGain();
             shimmerOsc.type = 'sine';
             shimmerOsc.frequency.value = freq + detuneHz;
-            shimmerMix.gain.value = 0.22;
+            shimmerMix.gain.value = 0.18;
             shimmerOsc.connect(shimmerMix);
             shimmerMix.connect(bodyGain);
 
@@ -1247,12 +1290,15 @@
             mainOsc.stop(stopTime);
             shimmerOsc.stop(stopTime);
 
-            // Soft acoustic overtones that bloom on onset and melt away faster than the fundamental
+            const oscs = [mainOsc, shimmerOsc];
+
+            // Soft acoustic overtones that bloom on onset and dissolve faster than the fundamental
             harmonics.forEach((h) => {
                 const hOsc = audioCtx.createOscillator();
                 const hGain = audioCtx.createGain();
-                const hAttack = attackSec * 0.8;
-                const hEnd = startTime + hAttack + h.decaySec;
+                const hAttack = effAttack * 0.8;
+                const hDecay = Math.max(0.08, Math.min(h.decaySec, totalSec - hAttack));
+                const hEnd = startTime + hAttack + hDecay;
 
                 hOsc.type = 'sine';
                 hOsc.frequency.value = freq * h.ratio;
@@ -1267,59 +1313,71 @@
 
                 hOsc.start(startTime);
                 hOsc.stop(hEnd + 0.03);
+                oscs.push(hOsc);
             });
 
+            const voice = { voiceGain, filter, oscs };
+            if (trackAsPhaseVoice) {
+                activePhaseVoices.add(voice);
+            }
+
             mainOsc.onended = () => {
+                activePhaseVoices.delete(voice);
+                voiceGain.disconnect();
                 filter.disconnect();
             };
         }
 
-        // Inhale: higher, gently uplifting E4 (329.63 Hz) warm singing-bowl tone
-        function playBeepInhale() {
+        // Inhale: higher, gently uplifting E4 (329.63 Hz) fading smoothly across the inhale interval
+        function playBeepInhale(durationSec = 4) {
             playRelaxingTone({
                 freq: 329.63,
-                peakGain: 0.22,
-                attackSec: 0.08,
-                decaySec: 2.0,
-                detuneHz: 0.85,
+                peakGain: 0.21,
+                attackSec: 0.09,
+                durationSec,
+                endLevelRatio: 0.05,
+                detuneHz: 0.55,
                 harmonics: [
-                    { ratio: 2, gain: 0.14, decaySec: 0.85 },
-                    { ratio: 3, gain: 0.03, decaySec: 0.45 },
+                    { ratio: 2, gain: 0.14, decaySec: Math.min(durationSec * 0.55, 2.8) },
+                    { ratio: 3, gain: 0.03, decaySec: Math.min(durationSec * 0.25, 0.9) },
                 ],
-                filterStartHz: 1400,
-                filterEndHz: 620,
-            });
-        }
-
-        // Exhale: lower, grounding A3 (220 Hz — perfect fifth below inhale) warm release tone
-        function playBeepExhale() {
-            playRelaxingTone({
-                freq: 220.0,
-                peakGain: 0.26,
-                attackSec: 0.11,
-                decaySec: 2.5,
-                detuneHz: 0.6,
-                harmonics: [
-                    { ratio: 2, gain: 0.16, decaySec: 1.0 },
-                ],
-                filterStartHz: 960,
+                filterStartHz: 1350,
                 filterEndHz: 420,
             });
         }
 
-        // Hold: quiet, grounded E3 (164.81 Hz — perfect fourth below exhale) stillness cue
-        function playBeepLow() {
+        // Exhale: lower, grounding A3 (220 Hz — perfect fifth below inhale) fading across the exhale interval
+        function playBeepExhale(durationSec = 6) {
+            playRelaxingTone({
+                freq: 220.0,
+                peakGain: 0.25,
+                attackSec: 0.12,
+                durationSec,
+                endLevelRatio: 0.05,
+                detuneHz: 0.4,
+                harmonics: [
+                    { ratio: 2, gain: 0.16, decaySec: Math.min(durationSec * 0.65, 3.8) },
+                ],
+                filterStartHz: 920,
+                filterEndHz: 300,
+            });
+        }
+
+        // Hold: quiet, grounded E3 (164.81 Hz — perfect fourth below exhale) fading into stillness
+        function playBeepLow(durationSec = 2) {
+            const cueSec = Math.min(durationSec, 4.0);
             playRelaxingTone({
                 freq: 164.81,
-                peakGain: 0.2,
+                peakGain: 0.19,
                 attackSec: 0.11,
-                decaySec: 2.1,
-                detuneHz: 0.45,
+                durationSec: cueSec,
+                endLevelRatio: 0.05,
+                detuneHz: 0.35,
                 harmonics: [
-                    { ratio: 2, gain: 0.18, decaySec: 0.9 },
+                    { ratio: 2, gain: 0.18, decaySec: Math.min(cueSec * 0.55, 1.8) },
                 ],
-                filterStartHz: 720,
-                filterEndHz: 320,
+                filterStartHz: 700,
+                filterEndHz: 280,
             });
         }
 
@@ -1331,7 +1389,8 @@
                     freq,
                     peakGain: 0.15,
                     attackSec: 0.1,
-                    decaySec: 3.2,
+                    durationSec: 3.3,
+                    endLevelRatio: null,
                     detuneHz: 0.7,
                     harmonics: [
                         { ratio: 2, gain: 0.1, decaySec: 1.1 },
@@ -1339,17 +1398,19 @@
                     filterStartHz: 1200,
                     filterEndHz: 500,
                     delaySec: i * 0.32,
+                    trackAsPhaseVoice: false,
                 });
             });
         }
 
-        function playBeepForType(beepType) {
+        function playBeepForType(beepType, durationSec) {
+            fadeOutActiveVoices(0.18);
             if (beepType === 'inhale') {
-                playBeepInhale();
+                playBeepInhale(durationSec);
             } else if (beepType === 'exhale') {
-                playBeepExhale();
+                playBeepExhale(durationSec);
             } else if (beepType === 'hold') {
-                playBeepLow();
+                playBeepLow(durationSec);
             }
         }
 
@@ -1570,6 +1631,7 @@
             updateControlsUI();
 
             if (!wasCompleted) {
+                fadeOutActiveVoices(0.25);
                 playCompletionSound();
                 if (sync.mode === 'host') {
                     timerState.version += 1;
@@ -1597,7 +1659,8 @@
             if (frame.beepType && frame.beepKey !== lastPlayedBeepKey) {
                 lastPlayedBeepKey = frame.beepKey;
                 if (!suppressBeep) {
-                    playBeepForType(frame.beepType);
+                    const cueDurationSec = Math.min(frame.beepDurationSec, remainingMs / 1000);
+                    playBeepForType(frame.beepType, cueDurationSec);
                 }
             }
 
@@ -1612,12 +1675,14 @@
 
             if (timerState.status === 'idle') {
                 lastPlayedBeepKey = null;
+                fadeOutActiveVoices(0.22);
                 releaseWakeLock();
                 updateSessionDisplay(timerState.sessionDuration);
                 resetBars();
                 setStatus('');
             } else if (timerState.status === 'completed') {
                 lastPlayedBeepKey = null;
+                fadeOutActiveVoices(0.25);
                 releaseWakeLock();
                 updateSessionDisplay(0);
                 resetBars();
@@ -1626,6 +1691,7 @@
                     playCompletionSound();
                 }
             } else if (timerState.status === 'paused') {
+                fadeOutActiveVoices(0.22);
                 releaseWakeLock();
                 const elapsedMs = getElapsedMs();
                 updateSessionDisplay(timerState.sessionDuration - elapsedMs);
