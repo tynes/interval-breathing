@@ -6,9 +6,9 @@
     <title>Breathing Interval Timer</title>
 
     <!-- Favicons -->
-    <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <style>
         * {
             box-sizing: border-box;
@@ -779,7 +779,7 @@
         <div class="custom-pause">
             <span class="gap-label">Custom pause:</span>
             <div class="custom-inputs">
-                <input type="number" id="customPause" min="0" placeholder="sec" class="duration-input pause-input">
+                <input type="number" id="customPause" min="0" max="600" step="any" placeholder="sec" class="duration-input pause-input">
                 <span class="gap-label">s</span>
                 <button class="apply-btn" id="applyPause">Apply</button>
                 <span class="tooltip-wrapper">
@@ -917,9 +917,10 @@
         let audioCtx = null;
         let audioMaster = null;
         const activePhaseVoices = new Set();
+        let pendingAudioCue = null;
         let wakeLock = null;
         let tickTimeout = null;
-        let lastPlayedBeepKey = null;
+        let lastPlayedBeepOrder = -1;
         let renderedFirstDuration = null;
         let renderedSecondDuration = null;
 
@@ -947,7 +948,7 @@
                     barIndex,
                     statusText: 'Inhale',
                     beepType: (!state.advancedMode && barIndex === 0) ? 'inhale' : null,
-                    beepKey: `${cycleIndex}:inhale`,
+                    beepOrder: cycleIndex * 5 + 0,
                     beepDurationSec: Math.max(0.25, (inhaleEnd - t) / 1000),
                     nextBoundaryInMs: Math.max(1, (barIndex + 1) * 1000 - t),
                 };
@@ -963,7 +964,7 @@
                         barIndex: -1,
                         statusText: '',
                         beepType: 'exhale',
-                        beepKey: `${cycleIndex}:gap1`,
+                        beepOrder: cycleIndex * 5 + 2,
                         beepDurationSec: Math.max(0.25, (gap1End - t) / 1000 + state.secondDuration),
                         nextBoundaryInMs: Math.max(1, gap1End - t),
                     };
@@ -981,7 +982,7 @@
                     barIndex,
                     statusText: 'Exhale',
                     beepType: (!state.advancedMode && barIndex === 0) ? 'exhale' : null,
-                    beepKey: `${cycleIndex}:exhale`,
+                    beepOrder: cycleIndex * 5 + 2,
                     beepDurationSec: Math.max(0.25, (exhaleEnd - t) / 1000),
                     nextBoundaryInMs: Math.max(1, cursor + (barIndex + 1) * 1000 - t),
                 };
@@ -997,7 +998,7 @@
                         barIndex: -1,
                         statusText: 'Hold...',
                         beepType: 'hold',
-                        beepKey: `${cycleIndex}:hold`,
+                        beepOrder: cycleIndex * 5 + 3,
                         beepDurationSec: Math.max(0.25, (holdEnd - t) / 1000),
                         nextBoundaryInMs: Math.max(1, holdEnd - t),
                     };
@@ -1012,7 +1013,7 @@
                 barIndex: -1,
                 statusText: 'Restart',
                 beepType: 'inhale',
-                beepKey: `${cycleIndex}:gap2`,
+                beepOrder: (cycleIndex + 1) * 5 + 0,
                 beepDurationSec: Math.max(0.25, (cycleMs - t) / 1000 + state.firstDuration),
                 nextBoundaryInMs: Math.max(1, cycleMs - t),
             };
@@ -1033,13 +1034,28 @@
                 state.cycleBaseElapsedMs = 0;
                 return;
             }
+            const prevAdvanced = state.advancedMode;
+            const inhaleEnd = state.firstDuration * 1000;
             const oldCycleMs = getCycleDurationMs(state);
-            const oldPos = Math.max(0, elapsedMs - state.cycleBaseElapsedMs) % oldCycleMs;
+            const oldRel = Math.max(0, elapsedMs - state.cycleBaseElapsedMs);
+            const oldCycleIndex = Math.floor(oldRel / oldCycleMs);
+            let pos = oldRel - oldCycleIndex * oldCycleMs;
+
             mutateFn(state);
+
+            // Preserve phase alignment when gap1 is inserted/removed before exhale
+            if (state.advancedMode !== prevAdvanced && pos >= inhaleEnd) {
+                pos = state.advancedMode
+                    ? pos + GAP_DURATION_MS
+                    : Math.max(inhaleEnd, pos - GAP_DURATION_MS);
+            }
+
             const newCycleMs = getCycleDurationMs(state);
-            state.cycleBaseElapsedMs = oldPos < newCycleMs
-                ? elapsedMs - oldPos
-                : elapsedMs;
+            if (pos < newCycleMs) {
+                state.cycleBaseElapsedMs = elapsedMs - (oldCycleIndex * newCycleMs + pos);
+            } else {
+                state.cycleBaseElapsedMs = elapsedMs - (oldCycleIndex + 1) * newCycleMs;
+            }
         }
 
         // =====================================================================
@@ -1096,8 +1112,11 @@
             helloRetryInterval: null,
             presenceInterval: null,
             lastHostHbAt: 0,
+            lastLeavePrepAt: 0,
             waitingHintTimeout: null,
             lastHiddenAt: 0,
+            sessionOpId: 0,
+            pendingRoom: null,
             peers: new Map(),        // host-only: peerId -> { name, canEditSettings, rttMs, lastSeen }
             roster: [],              // [{ peerId, name, isHost, canEditSettings, rttMs }]
             pendingInvite: null,     // { roomId, password, hostPeerId }
@@ -1180,6 +1199,7 @@
             const seenMsgIds = new Set();
             const outbox = [];
             let closed = false;
+            let preparedLeaveFrame = null;
             let readySettled = false;
             let resolveReady = null;
             let rejectReady = null;
@@ -1279,11 +1299,17 @@
                 while (outbox.length > 0 && now - outbox[0].queuedAt > 5000) {
                     outbox.shift();
                 }
-                while (outbox.length > 0) {
-                    const item = outbox.shift();
+                for (const item of outbox) {
+                    if (item.sentRelays.has(relay.url)) continue;
                     try {
                         relay.ws.send(item.frame);
+                        item.sentRelays.add(relay.url);
                     } catch (e) {}
+                }
+                for (let i = outbox.length - 1; i >= 0; i--) {
+                    if (outbox[i].sentRelays.size >= relays.length) {
+                        outbox.splice(i, 1);
+                    }
                 }
             }
 
@@ -1297,14 +1323,16 @@
                 }, delay);
             }
 
-            function connectRelay(relay) {
+            function connectRelay(relay, { deferNotify = false } = {}) {
                 if (closed) return;
                 if (relay.retryTimer) {
                     clearTimeout(relay.retryTimer);
                     relay.retryTimer = null;
                 }
+                let wasOpen = false;
                 if (relay.ws) {
                     const prev = relay.ws;
+                    wasOpen = relay.open;
                     relay.ws = null;
                     relay.open = false;
                     prev.onopen = prev.onmessage = prev.onerror = prev.onclose = null;
@@ -1315,11 +1343,13 @@
                 try {
                     ws = new WebSocket(relay.url);
                 } catch (e) {
+                    if (wasOpen && !deferNotify) notifyRelayState();
                     scheduleReconnect(relay);
                     return;
                 }
                 relay.ws = ws;
                 relay.subId = `ib-${randomToken(8)}`;
+                if (wasOpen && !deferNotify) notifyRelayState();
 
                 ws.onopen = () => {
                     if (closed || relay.ws !== ws) {
@@ -1363,6 +1393,7 @@
                     } catch (e) {
                         return;
                     }
+                    if (closed) return;
                     if (!env || typeof env.t !== 'string' || typeof env.from !== 'string') return;
                     if (env.from === selfPeerId) return;
                     if (env.to && env.to !== selfPeerId) return;
@@ -1392,8 +1423,7 @@
                 connectRelay(relay);
             }
 
-            async function sendType(type, data, targetPeerId = null) {
-                if (closed) return;
+            async function buildFrame(type, data, targetPeerId = null) {
                 const env = {
                     t: type,
                     from: selfPeerId,
@@ -1403,8 +1433,36 @@
                 };
                 const content = await encryptEnvelope(env);
                 const event = await signEvent(content);
+                return JSON.stringify(['EVENT', event]);
+            }
+
+            async function prepareLeaveFrame(targetPeerId = null) {
                 if (closed) return;
-                const frame = JSON.stringify(['EVENT', event]);
+                try {
+                    const frame = await buildFrame('leave', {}, targetPeerId);
+                    if (!closed) preparedLeaveFrame = frame;
+                } catch (e) {}
+            }
+
+            function sendLeaveSync() {
+                if (closed || !preparedLeaveFrame) return false;
+                let sent = 0;
+                for (const relay of relays) {
+                    if (relay.open && relay.ws && relay.ws.readyState === WebSocket.OPEN) {
+                        try {
+                            relay.ws.send(preparedLeaveFrame);
+                            sent++;
+                        } catch (e) {}
+                    }
+                }
+                preparedLeaveFrame = null;
+                return sent > 0;
+            }
+
+            async function sendType(type, data, targetPeerId = null) {
+                if (closed) return;
+                const frame = await buildFrame(type, data, targetPeerId);
+                if (closed) return;
 
                 let sent = 0;
                 for (const relay of relays) {
@@ -1416,7 +1474,7 @@
                     }
                 }
                 if (sent === 0) {
-                    outbox.push({ frame, queuedAt: Date.now() });
+                    outbox.push({ frame, queuedAt: Date.now(), sentRelays: new Set() });
                     if (outbox.length > 16) outbox.shift();
                     for (const relay of relays) {
                         if (!relay.ws || relay.ws.readyState === WebSocket.CLOSED) {
@@ -1438,19 +1496,28 @@
 
             function reconnect(forceAll = false) {
                 if (closed) return;
+                const prevOpen = getOpenCount();
                 for (const relay of relays) {
                     const isOpen = relay.open && relay.ws && relay.ws.readyState === WebSocket.OPEN;
                     if (forceAll || !isOpen) {
                         relay.retryMs = 1000;
-                        connectRelay(relay);
+                        connectRelay(relay, { deferNotify: true });
                     }
+                }
+                if (getOpenCount() !== prevOpen) {
+                    notifyRelayState();
                 }
             }
 
             async function leave() {
                 if (closed) return;
                 closed = true;
+                preparedLeaveFrame = null;
                 clearTimeout(readyTimeout);
+                if (!readySettled) {
+                    readySettled = true;
+                    rejectReady(new Error('Sync session cancelled'));
+                }
                 for (const relay of relays) {
                     if (relay.retryTimer) {
                         clearTimeout(relay.retryTimer);
@@ -1478,6 +1545,8 @@
                 makeAction,
                 reconnect,
                 getOpenCount,
+                prepareLeaveFrame,
+                sendLeaveSync,
                 leave,
             };
         }
@@ -1535,6 +1604,16 @@
             }
         }
 
+        function flushPendingAudioCue() {
+            if (!pendingAudioCue || !isAudioReady()) return;
+            const cue = pendingAudioCue;
+            pendingAudioCue = null;
+            const ageSec = (Date.now() - cue.queuedAt) / 1000;
+            if (timerState.status !== 'running' || ageSec > 0.5) return;
+            const remainingCueSec = Math.max(0.25, cue.durationSec - ageSec);
+            playBeepForType(cue.beepType, remainingCueSec);
+        }
+
         function initAudio() {
             if (!audioCtx) {
                 const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
@@ -1547,10 +1626,16 @@
                 audioMaster.attack.value = 0.01;
                 audioMaster.release.value = 0.2;
                 audioMaster.connect(audioCtx.destination);
-                audioCtx.addEventListener('statechange', updateAudioUnlockUI);
+                audioCtx.addEventListener('statechange', () => {
+                    updateAudioUnlockUI();
+                    if (isAudioReady()) flushPendingAudioCue();
+                });
             }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume().then(updateAudioUnlockUI).catch(() => {});
+            if (audioCtx.state !== 'running' && audioCtx.state !== 'closed') {
+                audioCtx.resume().then(() => {
+                    updateAudioUnlockUI();
+                    flushPendingAudioCue();
+                }).catch(() => {});
             }
             updateAudioUnlockUI();
             return audioCtx;
@@ -1569,6 +1654,7 @@
         }
 
         function fadeOutActiveVoices(fadeSec = 0.22) {
+            pendingAudioCue = null;
             if (!audioCtx || activePhaseVoices.size === 0) return;
             const now = audioCtx.currentTime;
             for (const voice of activePhaseVoices) {
@@ -1580,12 +1666,17 @@
                     voice.voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
                     voice.voiceGain.gain.linearRampToValueAtTime(0, now + fadeSec + 0.02);
                 } catch (e) {}
+                for (const osc of voice.oscs) {
+                    try {
+                        osc.stop(now + fadeSec + 0.04);
+                    } catch (e) {}
+                }
                 setTimeout(() => {
                     try {
                         voice.voiceGain.disconnect();
                         voice.filter.disconnect();
                     } catch (e) {}
-                }, Math.round((fadeSec + 0.05) * 1000));
+                }, Math.round((fadeSec + 0.06) * 1000));
             }
         }
 
@@ -1778,6 +1869,13 @@
         }
 
         function playBeepForType(beepType, durationSec) {
+            initAudio();
+            if (!isAudioReady()) {
+                // Queue briefly so async audioCtx.resume() from a user gesture still plays the first tone
+                pendingAudioCue = { beepType, durationSec, queuedAt: Date.now() };
+                updateAudioUnlockUI();
+                return;
+            }
             fadeOutActiveVoices(0.18);
             if (beepType === 'inhale') {
                 playBeepInhale(durationSec);
@@ -1809,9 +1907,9 @@
         }
 
         function updateSessionDisplay(remainingMs) {
-            const clamped = Math.max(0, remainingMs);
-            const minutes = Math.floor(clamped / 60000);
-            const seconds = Math.floor((clamped % 60000) / 1000);
+            const totalSeconds = Math.ceil(Math.max(0, remainingMs) / 1000);
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
             document.getElementById('sessionTimer').textContent =
                 `${minutes}:${seconds.toString().padStart(2, '0')}`;
         }
@@ -1946,7 +2044,12 @@
             const canEdit = canUserEditSettings();
             const isActiveSession = timerState.status === 'running' || timerState.status === 'paused';
 
-            if (timerState.status === 'running') {
+            if (sync.mode === 'joining') {
+                startBtn.textContent = timerState.status === 'running'
+                    ? 'Pause'
+                    : (timerState.status === 'paused' ? 'Resume' : 'Start');
+                startBtn.disabled = true;
+            } else if (timerState.status === 'running') {
                 startBtn.textContent = 'Pause';
                 startBtn.disabled = false;
             } else if (timerState.status === 'paused') {
@@ -2023,7 +2126,7 @@
 
             if (remainingMs <= 0) {
                 if (sync.mode === 'guest' && sync.hostConnected && sync.clockSamples.length === 0) {
-                    tickTimeout = setTimeout(() => tick(), 200);
+                    tickTimeout = setTimeout(() => tick({ suppressBeep }), 200);
                     return;
                 }
                 handleSessionCompleted();
@@ -2034,8 +2137,8 @@
             const frame = computeCycleFrame(elapsedMs, timerState);
             renderCycleFrame(frame);
 
-            if (frame.beepType && frame.beepKey !== lastPlayedBeepKey) {
-                lastPlayedBeepKey = frame.beepKey;
+            if (frame.beepType && frame.beepOrder > lastPlayedBeepOrder) {
+                lastPlayedBeepOrder = frame.beepOrder;
                 if (!suppressBeep) {
                     const cueDurationSec = Math.min(frame.beepDurationSec, remainingMs / 1000);
                     playBeepForType(frame.beepType, cueDurationSec);
@@ -2052,14 +2155,14 @@
             updateControlsUI();
 
             if (timerState.status === 'idle') {
-                lastPlayedBeepKey = null;
+                lastPlayedBeepOrder = -1;
                 fadeOutActiveVoices(0.22);
                 releaseWakeLock();
                 updateSessionDisplay(timerState.sessionDuration);
                 resetBars();
                 setStatus('');
             } else if (timerState.status === 'completed') {
-                lastPlayedBeepKey = null;
+                lastPlayedBeepOrder = -1;
                 fadeOutActiveVoices(0.25);
                 releaseWakeLock();
                 updateSessionDisplay(0);
@@ -2076,11 +2179,11 @@
                 const frame = computeCycleFrame(elapsedMs, timerState);
                 renderCycleFrame(frame);
                 setStatus(timerState.statusNote || 'Paused');
-                lastPlayedBeepKey = frame.beepKey;
+                lastPlayedBeepOrder = Math.max(lastPlayedBeepOrder, frame.beepOrder);
             } else if (timerState.status === 'running') {
                 requestWakeLock();
                 if (prevStatus === 'idle' || prevStatus === 'completed') {
-                    lastPlayedBeepKey = null;
+                    lastPlayedBeepOrder = -1;
                 }
                 tick({ suppressBeep });
             }
@@ -2095,7 +2198,12 @@
 
             if (action === 'toggle_pause') {
                 if (timerState.status === 'running') {
-                    timerState.baseElapsedMs = getElapsedMs(now);
+                    const elapsed = getElapsedMs(now);
+                    if (elapsed >= timerState.sessionDuration) {
+                        handleSessionCompleted();
+                        return true;
+                    }
+                    timerState.baseElapsedMs = elapsed;
                     timerState.runStartedAt = null;
                     timerState.status = 'paused';
                     timerState.statusNote = actorName ? `Paused by ${actorName}` : 'Paused';
@@ -2118,7 +2226,7 @@
                     timerState.runStartedAt = now;
                     timerState.status = 'running';
                     timerState.statusNote = '';
-                    lastPlayedBeepKey = null;
+                    lastPlayedBeepOrder = -1;
                 }
             } else if (action === 'reset') {
                 timerState.status = 'idle';
@@ -2126,7 +2234,7 @@
                 timerState.runStartedAt = null;
                 timerState.cycleBaseElapsedMs = 0;
                 timerState.statusNote = '';
-                lastPlayedBeepKey = null;
+                lastPlayedBeepOrder = -1;
             } else if (action === 'set_interval') {
                 if (timerState.status === 'running' || timerState.status === 'paused') return false;
                 const f = parseInt(payload.firstDuration, 10);
@@ -2182,7 +2290,12 @@
                     const prevStatus = timerState.status;
                     const now = getSyncedNow();
                     if (timerState.status === 'running') {
-                        timerState.baseElapsedMs = getElapsedMs(now);
+                        const elapsed = getElapsedMs(now);
+                        if (elapsed >= timerState.sessionDuration) {
+                            handleSessionCompleted();
+                            return;
+                        }
+                        timerState.baseElapsedMs = elapsed;
                         timerState.runStartedAt = null;
                         timerState.status = 'paused';
                         timerState.statusNote = 'Paused (local)';
@@ -2284,6 +2397,8 @@
             renderSyncUI();
         }
 
+        const VALID_TIMER_STATUSES = new Set(['idle', 'running', 'paused', 'completed']);
+
         function handleIncomingState(data, senderPeerId) {
             if (sync.mode !== 'guest' || senderPeerId !== sync.hostPeerId) return;
             if (!data || !data.state) return;
@@ -2296,21 +2411,34 @@
 
             const firstSync = !sync.hasSyncedState;
             const prevStatus = timerState.status;
+            const prevRunStartedAt = timerState.runStartedAt;
             sync.hasSyncedState = true;
 
+            const parsedRunStartedAt = incoming.runStartedAt != null ? Number(incoming.runStartedAt) : null;
+            const parsedCycleBase = Number(incoming.cycleBaseElapsedMs);
+            const nextStatus = VALID_TIMER_STATUSES.has(incoming.status) ? incoming.status : 'idle';
+
             timerState = {
-                version: Number(incoming.version) || 0,
+                version: Number.isFinite(Number(incoming.version)) ? Number(incoming.version) : 0,
                 firstDuration: Math.max(1, Math.min(10, parseInt(incoming.firstDuration, 10) || 4)),
                 secondDuration: Math.max(1, Math.min(10, parseInt(incoming.secondDuration, 10) || 6)),
-                controlDuration: Math.max(0, parseInt(incoming.controlDuration, 10) || 0),
+                controlDuration: Math.min(600000, Math.max(0, parseInt(incoming.controlDuration, 10) || 0)),
                 advancedMode: Boolean(incoming.advancedMode),
                 sessionDuration: Math.max(1000, parseInt(incoming.sessionDuration, 10) || DEFAULT_SESSION_MS),
-                status: incoming.status || 'idle',
-                baseElapsedMs: Math.max(0, Number(incoming.baseElapsedMs) || 0),
-                runStartedAt: incoming.runStartedAt != null ? Number(incoming.runStartedAt) : null,
-                cycleBaseElapsedMs: Math.max(0, Number(incoming.cycleBaseElapsedMs) || 0),
+                status: nextStatus,
+                baseElapsedMs: Math.max(0, Number.isFinite(Number(incoming.baseElapsedMs)) ? Number(incoming.baseElapsedMs) : 0),
+                runStartedAt: Number.isFinite(parsedRunStartedAt) ? parsedRunStartedAt : null,
+                cycleBaseElapsedMs: Number.isFinite(parsedCycleBase) ? parsedCycleBase : 0,
                 statusNote: typeof incoming.statusNote === 'string' ? incoming.statusNote : '',
             };
+
+            const restarted = timerState.status === 'running'
+                && (prevStatus === 'idle'
+                    || prevStatus === 'completed'
+                    || (prevStatus === 'running' && timerState.baseElapsedMs === 0 && timerState.runStartedAt !== prevRunStartedAt));
+            if (firstSync || restarted) {
+                lastPlayedBeepOrder = -1;
+            }
 
             // On first join into an already-running session, avoid an immediate spurious mid-phase beep
             const suppressBeep = firstSync && timerState.status === 'running';
@@ -2324,6 +2452,10 @@
             markHostAlive();
             sync.roster = data.peers;
             const me = sync.roster.find(p => p.peerId === sync.selfPeerId);
+            if (!me && !sync.hostEndedSession && sync.actions && sync.hostPeerId) {
+                // Host evicted us (e.g. after background sleep); re-register immediately
+                safeSend(sync.actions.hello, { name: sync.selfName, requestState: true }, sync.hostPeerId);
+            }
             sync.canEditSettings = Boolean(me && me.canEditSettings);
             updateControlsUI();
             renderSyncUI();
@@ -2395,6 +2527,11 @@
                         handleHostDisconnected({ endedByHost: false });
                     }
                 }
+                if (sync.room && (sync.mode === 'host' || sync.mode === 'guest')
+                    && now - sync.lastLeavePrepAt >= 60000) {
+                    sync.lastLeavePrepAt = now;
+                    sync.room.prepareLeaveFrame(sync.mode === 'guest' ? sync.hostPeerId : null);
+                }
             }, 5000);
         }
 
@@ -2414,6 +2551,7 @@
             if (rtt > 10000) return; // Discard stale ping from background sleep
             const offset = data.t1 - (data.t0 + rtt / 2);
 
+            const isFirstSample = sync.clockSamples.length === 0;
             sync.clockSamples.push({ rtt, offset });
             if (sync.clockSamples.length > 8) {
                 sync.clockSamples.shift();
@@ -2428,7 +2566,7 @@
 
             // Re-align timer schedule if clock offset shifted meaningfully while running
             if (timerState.status === 'running' && Math.abs(sync.clockOffsetMs - prevOffset) >= 20) {
-                tick({ suppressBeep: true });
+                tick({ suppressBeep: isFirstSample || sync.clockOffsetMs < prevOffset });
             }
             renderSyncUI();
         }
@@ -2479,7 +2617,7 @@
             });
 
             actions.cping.onMessage((data, peerId) => {
-                if (!peerId || sync.mode !== 'host' || !data) return;
+                if (!peerId || sync.mode !== 'host' || !data || !sync.peers.has(peerId)) return;
                 touchPeer(peerId);
                 safeSend(actions.cpong, { t0: data.t0, t1: Date.now() }, peerId);
             });
@@ -2529,9 +2667,8 @@
             sync.openRelays = openCount;
             if (prev === 0 && openCount > 0) {
                 if (sync.mode === 'guest' && sync.actions && sync.hostPeerId && !sync.hostEndedSession) {
-                    if (!sync.hostConnected) {
-                        safeSend(sync.actions.hello, { name: sync.selfName, requestState: true }, sync.hostPeerId);
-                    } else {
+                    safeSend(sync.actions.hello, { name: sync.selfName, requestState: true }, sync.hostPeerId);
+                    if (sync.hostConnected) {
                         sendClockPing();
                     }
                 } else if (sync.mode === 'host' && sync.peers.size > 0) {
@@ -2565,6 +2702,7 @@
                 return;
             }
 
+            const opId = ++sync.sessionOpId;
             const hostBtn = document.getElementById('hostSyncBtn');
             hostBtn.disabled = true;
             hostBtn.textContent = 'Starting sync...';
@@ -2580,6 +2718,18 @@
                     selfPeerId,
                     onRelayStateChange: handleRelayStateChange,
                 });
+                if (opId !== sync.sessionOpId) {
+                    try { await room.leave(); } catch (e) {}
+                    return;
+                }
+                sync.pendingRoom = room;
+
+                await room.ready;
+                if (opId !== sync.sessionOpId) {
+                    try { await room.leave(); } catch (e) {}
+                    return;
+                }
+                sync.pendingRoom = null;
 
                 sync.mode = 'host';
                 sync.room = room;
@@ -2592,12 +2742,12 @@
                 sync.canEditSettings = true;
                 sync.clockOffsetMs = 0;
                 sync.lastHostHbAt = Date.now();
+                sync.lastLeavePrepAt = Date.now();
                 sync.peers.clear();
                 sync.inviteUrl = `${window.location.origin}${window.location.pathname}#sync=${roomId}.${password}.${selfPeerId}`;
                 sync.actions = bindRoomActions(room);
-
-                await room.ready;
                 sync.openRelays = room.getOpenCount();
+                room.prepareLeaveFrame(null);
                 startPresenceMonitor();
 
                 sync.roster = buildHostRoster();
@@ -2605,15 +2755,24 @@
                 updateControlsUI();
                 renderSyncUI();
             } catch (err) {
-                console.error(err);
+                if (sync.pendingRoom === room) sync.pendingRoom = null;
                 if (room) {
                     try { await room.leave(); } catch (e) {}
                 }
+                if (opId !== sync.sessionOpId) return;
+                console.error(err);
                 sync.mode = 'solo';
                 sync.room = null;
                 sync.actions = null;
+                sync.roomId = null;
+                sync.password = null;
+                sync.selfPeerId = null;
+                sync.hostPeerId = null;
+                sync.inviteUrl = '';
+                sync.hostConnected = false;
                 sync.openRelays = 0;
                 stopPresenceMonitor();
+                updateControlsUI();
                 renderSyncUI();
                 showSyncError('Could not reach sync relays. Please check your internet connection.', 'solo');
             } finally {
@@ -2632,6 +2791,7 @@
                 return;
             }
 
+            const opId = ++sync.sessionOpId;
             const joinBtn = document.getElementById('joinSyncBtn');
             joinBtn.disabled = true;
             joinBtn.textContent = 'Connecting...';
@@ -2649,6 +2809,18 @@
                     selfPeerId,
                     onRelayStateChange: handleRelayStateChange,
                 });
+                if (opId !== sync.sessionOpId) {
+                    try { await room.leave(); } catch (e) {}
+                    return;
+                }
+                sync.pendingRoom = room;
+
+                await room.ready;
+                if (opId !== sync.sessionOpId) {
+                    try { await room.leave(); } catch (e) {}
+                    return;
+                }
+                sync.pendingRoom = null;
 
                 sync.mode = 'guest';
                 sync.room = room;
@@ -2664,6 +2836,7 @@
                 sync.clockOffsetMs = 0;
                 sync.clockSamples = [];
                 sync.rttMs = null;
+                sync.lastLeavePrepAt = Date.now();
                 sync.roster = [{
                     peerId: selfPeerId,
                     name: sync.selfName,
@@ -2672,9 +2845,8 @@
                     rttMs: null,
                 }];
                 sync.actions = bindRoomActions(room);
-
-                await room.ready;
                 sync.openRelays = room.getOpenCount();
+                room.prepareLeaveFrame(sync.hostPeerId);
                 startPresenceMonitor();
 
                 // Announce ourselves and retry periodically until host responds (handles iOS tab switching)
@@ -2692,16 +2864,20 @@
                 updateControlsUI();
                 renderSyncUI();
             } catch (err) {
-                console.error(err);
+                if (sync.pendingRoom === room) sync.pendingRoom = null;
                 if (room) {
                     try { await room.leave(); } catch (e) {}
                 }
+                if (opId !== sync.sessionOpId) return;
+                console.error(err);
                 sync.mode = 'joining';
                 sync.room = null;
                 sync.actions = null;
                 sync.openRelays = 0;
                 stopHelloRetry();
                 stopPresenceMonitor();
+                updateControlsUI();
+                renderSyncUI();
                 showSyncError('Could not reach sync relays. Please check your internet connection and try again.', 'join');
             } finally {
                 joinBtn.disabled = false;
@@ -2717,10 +2893,13 @@
         }
 
         async function leaveSyncSession() {
+            sync.sessionOpId += 1;
             clearWaitingHintTimer();
             stopGuestClockSync();
             stopHelloRetry();
             stopPresenceMonitor();
+            const pendingRoom = sync.pendingRoom;
+            sync.pendingRoom = null;
             const activeRoom = sync.room;
             const activeActions = sync.actions;
             const prevMode = sync.mode;
@@ -2760,6 +2939,11 @@
 
             if (activeActions && activeActions.leave) {
                 await safeSend(activeActions.leave, {}, prevMode === 'guest' ? prevHostPeerId : null);
+            }
+            if (pendingRoom && pendingRoom !== activeRoom) {
+                try {
+                    await pendingRoom.leave();
+                } catch (e) {}
             }
             if (activeRoom) {
                 try {
@@ -2870,7 +3054,8 @@
                 left.className = 'sync-peer-left';
 
                 const peerDot = document.createElement('span');
-                peerDot.className = 'sync-dot connected';
+                const isDisconnectedHost = sync.mode === 'guest' && !sync.hostConnected && person.isHost;
+                peerDot.className = `sync-dot ${isDisconnectedHost ? 'disconnected' : 'connected'}`;
                 left.appendChild(peerDot);
 
                 const nameSpan = document.createElement('span');
@@ -2929,16 +3114,28 @@
             updateAudioUnlockUI();
         }
 
-        function handleSelfNameChange(newName) {
+        function handleSelfNameChange(newName, { syncInput = true } = {}) {
             const clean = sanitizeName(newName);
             sync.selfName = clean;
-            document.getElementById('activeNameInput').value = clean;
-            document.getElementById('joinNameInput').value = clean;
+            const activeInput = document.getElementById('activeNameInput');
+            const joinInput = document.getElementById('joinNameInput');
+            if (syncInput || document.activeElement !== activeInput) {
+                activeInput.value = clean;
+            }
+            if (syncInput || document.activeElement !== joinInput) {
+                joinInput.value = clean;
+            }
 
             if (sync.mode === 'host') {
                 broadcastRoster();
-            } else if (sync.mode === 'guest' && sync.hostConnected && sync.actions && sync.hostPeerId) {
-                safeSend(sync.actions.hello, { name: clean }, sync.hostPeerId);
+            } else if (sync.mode === 'guest') {
+                if (sync.hostConnected && sync.actions && sync.hostPeerId) {
+                    safeSend(sync.actions.hello, { name: clean }, sync.hostPeerId);
+                } else {
+                    const me = sync.roster.find(p => p.peerId === sync.selfPeerId);
+                    if (me) me.name = clean;
+                    renderSyncUI();
+                }
             }
         }
 
@@ -2968,8 +3165,9 @@
             const pauseInput = document.getElementById('customPause');
             const pauseVal = parseFloat(pauseInput.value);
             if (!isNaN(pauseVal) && pauseVal >= 0) {
+                const clampedSec = Math.min(600, pauseVal);
                 dispatchAction('set_control', {
-                    controlDuration: Math.round(pauseVal * 1000),
+                    controlDuration: Math.round(clampedSec * 1000),
                 });
             }
         });
@@ -2999,7 +3197,12 @@
         });
 
         document.getElementById('advancedMode').addEventListener('change', (e) => {
-            dispatchAction('set_advanced', { advancedMode: e.target.checked });
+            const desired = e.target.checked;
+            dispatchAction('set_advanced', { advancedMode: desired });
+            if (sync.mode === 'guest') {
+                // Keep checkbox aligned with authoritative state until host confirms
+                e.target.checked = timerState.advancedMode;
+            }
         });
 
         // =====================================================================
@@ -3014,8 +3217,15 @@
         });
 
         document.getElementById('cancelJoinBtn').addEventListener('click', () => {
+            sync.sessionOpId += 1;
+            if (sync.pendingRoom) {
+                const roomToClose = sync.pendingRoom;
+                sync.pendingRoom = null;
+                roomToClose.leave().catch(() => {});
+            }
             sync.pendingInvite = null;
             sync.mode = 'solo';
+            showSyncError('', 'join');
             clearInviteHash();
             updateControlsUI();
             renderSyncUI();
@@ -3071,12 +3281,12 @@
             clearTimeout(nameDebounce);
             const val = e.target.value;
             nameDebounce = setTimeout(() => {
-                if (val.trim()) handleSelfNameChange(val);
+                if (val.trim()) handleSelfNameChange(val, { syncInput: false });
             }, 300);
         });
         document.getElementById('activeNameInput').addEventListener('blur', (e) => {
             clearTimeout(nameDebounce);
-            handleSelfNameChange(e.target.value);
+            handleSelfNameChange(e.target.value, { syncInput: true });
         });
 
         document.addEventListener('visibilitychange', () => {
@@ -3086,6 +3296,12 @@
             }
             if (timerState.status === 'running') {
                 requestWakeLock();
+                if (audioCtx && audioCtx.state !== 'running' && audioCtx.state !== 'closed') {
+                    audioCtx.resume().then(() => {
+                        updateAudioUnlockUI();
+                        flushPendingAudioCue();
+                    }).catch(() => {});
+                }
                 tick({ suppressBeep: false });
             }
             if (sync.room && (sync.mode === 'host' || sync.mode === 'guest')) {
@@ -3093,15 +3309,16 @@
                 sync.lastHiddenAt = 0;
                 // Mobile Safari can leave suspended WebSockets half-open; refresh sockets after backgrounding
                 sync.room.reconnect(wasHiddenMs >= 2000);
-                if (sync.mode === 'guest' && sync.actions && sync.hostPeerId && !sync.hostEndedSession) {
-                    if (!sync.hostConnected) {
+                if (sync.room.getOpenCount() > 0) {
+                    if (sync.mode === 'guest' && sync.actions && sync.hostPeerId && !sync.hostEndedSession) {
                         safeSend(sync.actions.hello, { name: sync.selfName, requestState: true }, sync.hostPeerId);
-                    } else {
-                        sendClockPing();
+                        if (sync.hostConnected) {
+                            sendClockPing();
+                        }
+                    } else if (sync.mode === 'host' && sync.peers.size > 0) {
+                        broadcastHostState();
+                        broadcastRoster();
                     }
-                } else if (sync.mode === 'host' && sync.peers.size > 0) {
-                    broadcastHostState();
-                    broadcastRoster();
                 }
             }
         });
@@ -3113,16 +3330,13 @@
         });
 
         window.addEventListener('pagehide', () => {
-            if (sync.actions && sync.actions.leave && (sync.mode === 'host' || sync.mode === 'guest')) {
-                safeSend(sync.actions.leave, {}, sync.mode === 'guest' ? sync.hostPeerId : null);
-            }
-        });
-
-        window.addEventListener('beforeunload', () => {
-            if (sync.room) {
-                try {
+            if (sync.room && (sync.mode === 'host' || sync.mode === 'guest')) {
+                const sent = sync.room.sendLeaveSync();
+                if (sent) {
                     sync.room.leave();
-                } catch (e) {}
+                } else if (sync.actions && sync.actions.leave) {
+                    safeSend(sync.actions.leave, {}, sync.mode === 'guest' ? sync.hostPeerId : null);
+                }
             }
         });
 
@@ -3132,6 +3346,7 @@
                 sync.pendingInvite = invite;
                 sync.mode = 'joining';
                 document.getElementById('joinNameInput').value = sync.selfName;
+                updateControlsUI();
                 renderSyncUI();
             }
         }
