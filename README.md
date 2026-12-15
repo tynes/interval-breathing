@@ -11,13 +11,13 @@ Cloned from <https://breathing-interval-timer.netlify.app> (original app by
 ["The Only Breathwork Exercise You'll Ever Need"](https://breatheless.substack.com/p/the-only-breathwork-exercise-you)
 by [@BreatheLesss](https://x.com/BreatheLesss)).
 
-## Synced sessions (P2P)
+## Synced sessions
 
 Click **Sync with others** to host a synced breathing session and share the generated invite link (`#sync=...`) with one or more people on desktop or mobile:
 
-- **Serverless:** Connections run directly browser-to-browser over WebRTC, with encrypted signaling via lazy-loaded [Trystero](https://github.com/dmotz/trystero) over public Nostr relays (nothing external is loaded when using the timer solo).
+- **Serverless & cellular-friendly:** Messages are end-to-end encrypted (AES-256-GCM using the invite link secret) and relayed over TLS WebSockets via public Nostr relays (ephemeral events, signed with lazy-loaded `@noble/secp256k1`). Works reliably across cellular CGNAT, mobile browsers, and firewalls with no WebRTC NAT/TURN issues — and loads nothing external when using the timer solo.
 - **Controls & permissions:** The host controls the timer and settings by default, and can allow or block individual participants from changing settings in the connected list. Anyone connected can pause or resume for the whole group.
-- **Drift-free & resilient:** Clocks align automatically via ping/pong offset estimation, and if the host disconnects, guests continue running smoothly locally.
+- **Drift-free & resilient:** Clocks align automatically via ping/pong offset estimation, relays auto-reconnect after mobile tab switching, and if the host disconnects, guests continue running smoothly locally.
 
 ## Local development
 
